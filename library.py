@@ -9,7 +9,7 @@ from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import EMBED_MODEL, MAX_FILES, MAX_PAGES, SESSION_TTL
+from config import EMBED_MODEL, MAX_DISTANCE, MAX_FILES, MAX_PAGES, SESSION_TTL
 
 _emb = None
 _emb_lock = threading.Lock()
@@ -29,7 +29,9 @@ def new_session() -> str:
     sid = uuid.uuid4().hex
     SESSIONS[sid] = {
         "store": None, "collection": "c" + sid[:24], "files": {}, "history": [],
-        "evidence": [], "questions": 0, "lock": threading.Lock(), "last": time.time(),
+        "evidence": [], "questions": 0, "last": time.time(),
+        "busy": threading.Lock(),      # held while a question is being answered
+        "lib_lock": threading.Lock(),  # held while PDFs are being added or removed
     }
     return sid
 
@@ -43,7 +45,11 @@ def get_session(sid: str):
 
 def _store(s):
     if s["store"] is None:
-        s["store"] = Chroma(collection_name=s["collection"], embedding_function=embeddings())
+        s["store"] = Chroma(
+            collection_name=s["collection"],
+            embedding_function=embeddings(),
+            collection_metadata={"hnsw:space": "cosine"},  # distance = 1 - cosine similarity
+        )
     return s["store"]
 
 
@@ -74,9 +80,11 @@ def remove_file(s, name: str):
 
 
 def search_library(s, query: str, k: int = 4):
+    """Return up to k chunks, keeping only the ones that are actually close to the query."""
     if not s["files"] or s["store"] is None:
         return []
-    return s["store"].similarity_search(query, k=k)
+    hits = s["store"].similarity_search_with_score(query, k=k)
+    return [doc for doc, distance in hits if distance <= MAX_DISTANCE]
 
 
 def drop_session(sid: str):
