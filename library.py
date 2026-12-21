@@ -1,116 +1,104 @@
-import os
+"""Per-session document library: PDFs -> chunks -> in-memory Chroma collection."""
+import threading
 import time
 import uuid
-from pypdf import PdfReader
-from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_chroma import Chroma
-from config import EMBED_MODEL, MAX_FILES, MAX_PAGES, SESSION_TTL
 
-_embeddings = None
+from pypdf import PdfReader
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from config import EMBED_MODEL, MAX_DISTANCE, MAX_FILES, MAX_PAGES, SESSION_TTL
+
+_emb = None
+_emb_lock = threading.Lock()
 SESSIONS: dict[str, dict] = {}
+_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 
 
 def embeddings():
-    """Load the embedding model once per process."""
-    global _embeddings
-    if _embeddings is None:
-        from langchain_huggingface import HuggingFaceEmbeddings
-        _embeddings = HuggingFaceEmbeddings(
-            model_name=EMBED_MODEL, encode_kwargs={"normalize_embeddings": True})
-    return _embeddings
+    global _emb
+    with _emb_lock:
+        if _emb is None:
+            # Pin to CPU: on ZeroGPU, CUDA is only available inside @spaces.GPU functions.
+            _emb = HuggingFaceEmbeddings(model_name=EMBED_MODEL, model_kwargs={"device": "cpu"})
+        return _emb
 
 
-def drop_store(s):
-    if s.get("store") is not None:
-        try:
-            s["store"].delete_collection()
-        except Exception:
-            pass
-        s["store"] = None
+def new_session() -> str:
+    sid = uuid.uuid4().hex
+    SESSIONS[sid] = {
+        "store": None, "collection": "c" + sid[:24], "files": {}, "history": [],
+        "evidence": [], "questions": 0, "last": time.time(),
+        "busy": threading.Lock(),      # held while a question is being answered
+        "lib_lock": threading.Lock(),  # held while PDFs are being added or removed
+    }
+    return sid
 
 
-def purge():
-    now = time.time()
-    for sid in [k for k, v in SESSIONS.items() if now - v["last"] > SESSION_TTL]:
-        drop_store(SESSIONS[sid])
-        del SESSIONS[sid]
-
-
-def get_session(sid: str) -> dict:
-    purge()
+def get_session(sid: str):
     s = SESSIONS.get(sid)
-    if s is None:
-        s = {"store": None, "lib_key": (), "history": [], "evidence": [],
-             "passages": 0, "files": [], "notes": [], "last": time.time(),
-             "collection": "s" + uuid.uuid4().hex[:12]}
-        SESSIONS[sid] = s
-    s["last"] = time.time()
+    if s:
+        s["last"] = time.time()
     return s
 
 
-def _read_pdf(path: str):
-    name = os.path.basename(path)
+def _store(s):
+    if s["store"] is None:
+        s["store"] = Chroma(
+            collection_name=s["collection"],
+            embedding_function=embeddings(),
+            collection_metadata={"hnsw:space": "cosine"},  # distance = 1 - cosine similarity
+        )
+    return s["store"]
+
+
+def add_pdf(s, name: str, path: str) -> int:
+    if name not in s["files"] and len(s["files"]) >= MAX_FILES:
+        raise ValueError(f"Library is full ({MAX_FILES} files). Remove one first.")
+    if name in s["files"]:
+        remove_file(s, name)
     reader = PdfReader(path)
     docs = []
     for i, page in enumerate(reader.pages[:MAX_PAGES]):
         text = (page.extract_text() or "").strip()
         if text:
-            docs.append(Document(page_content=text,
-                                 metadata={"source": name, "page": i + 1}))
-    return docs, len(reader.pages)
+            docs.append(Document(page_content=text, metadata={"file": name, "page": i + 1}))
+    chunks = _splitter.split_documents(docs)
+    if not chunks:
+        raise ValueError("No readable text found (scanned PDF?).")
+    ids = [uuid.uuid4().hex for _ in chunks]
+    _store(s).add_documents(chunks, ids=ids)
+    s["files"][name] = ids
+    return len(chunks)
 
 
-def status_text(s: dict) -> str:
-    if not s["files"]:
-        base = "No documents loaded. Answers will come from web search."
-    else:
-        n = len(s["files"])
-        base = f"{n} document{'s' if n != 1 else ''}, {s['passages']} passages indexed."
-    if s["notes"]:
-        base += "\n\n" + "\n".join(f"- {n}" for n in s["notes"])
-    return base
+def remove_file(s, name: str):
+    ids = s["files"].pop(name, None)
+    if ids and s["store"] is not None:
+        s["store"].delete(ids=ids)
 
 
-def sync_library(sid: str, files) -> str:
-    """Index the uploaded PDFs for this session. Rebuilds only when the file set changes."""
-    s = get_session(sid)
-    paths = [getattr(f, "name", f) for f in (files or [])][:MAX_FILES]
-    key = tuple((os.path.basename(p), os.path.getsize(p)) for p in paths)
-    if key == s["lib_key"]:
-        return status_text(s)
-
-    drop_store(s)
-    s.update({"lib_key": key, "passages": 0, "files": [], "notes": []})
-    if not paths:
-        return status_text(s)
-
-    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    chunks = []
-    for p in paths:
-        name = os.path.basename(p)
-        try:
-            docs, total = _read_pdf(p)
-        except Exception:
-            s["notes"].append(f"{name}: could not be read.")
-            continue
-        if not docs:
-            s["notes"].append(f"{name}: no extractable text (it may be a scan).")
-            continue
-        if total > MAX_PAGES:
-            s["notes"].append(f"{name}: only the first {MAX_PAGES} pages were read.")
-        s["files"].append(name)
-        chunks += splitter.split_documents(docs)
-
-    if chunks:
-        store = Chroma(collection_name=s["collection"], embedding_function=embeddings())
-        store.add_documents(chunks)
-        s["store"] = store
-        s["passages"] = len(chunks)
-    return status_text(s)
-
-
-def search_library(s: dict, query: str, k: int = 4):
-    if s.get("store") is None:
+def search_library(s, query: str, k: int = 4):
+    """Return up to k chunks, keeping only the ones that are actually close to the query."""
+    if not s["files"] or s["store"] is None:
         return []
-    return s["store"].similarity_search(query, k=k)
+    hits = s["store"].similarity_search_with_score(query, k=k)
+    return [doc for doc, distance in hits if distance <= MAX_DISTANCE]
+
+
+def drop_session(sid: str):
+    s = SESSIONS.pop(sid, None)
+    if s and s["store"] is not None:
+        try:
+            s["store"].delete_collection()
+        except Exception:
+            pass
+
+
+def purge():
+    now = time.time()
+    for sid in [k for k, v in SESSIONS.items() if now - v["last"] > SESSION_TTL]:
+        drop_session(sid)
+        yield sid
