@@ -21,7 +21,8 @@ def embeddings():
     global _emb
     with _emb_lock:
         if _emb is None:
-            _emb = HuggingFaceEmbeddings(model_name=EMBED_MODEL)
+            # Pin to CPU: on ZeroGPU, CUDA is only available inside @spaces.GPU functions.
+            _emb = HuggingFaceEmbeddings(model_name=EMBED_MODEL, model_kwargs={"device": "cpu"})
         return _emb
 
 

@@ -1,5 +1,6 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch
+# torch is preinstalled on ZeroGPU Spaces, so it is not listed here (listing it can break ZeroGPU).
+# Running locally? Install it first: pip install torch --index-url https://download.pytorch.org/whl/cpu
+spaces
 gradio>=6.0,<7
 langchain>=1.0,<2
 langchain-core>=1.0,<2
