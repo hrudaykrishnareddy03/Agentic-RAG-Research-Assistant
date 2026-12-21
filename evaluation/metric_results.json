@@ -1,0 +1,34 @@
+{
+    "Why does the performance of large pre-trained language models lag behind task-specific architectures on knowledge-intensive NLP tasks?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question with no irrelevant statements, fully addressing the query."
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context."
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.42857142857142855,
+            "reason": "The score is 0.43 because most of the retrieved statements are unrelated to the question (e.g., they discuss GLUE benchmarks, GPT‑2 generation quality, or citation details), while only a few directly address the performance gap, such as \"On knowledge‑intensive tasks, their performance lags behind task‑specific architectures.\" and \"Their ability to access and precisely manipulate knowledge is still limited.\""
+        },
+        "ContextualPrecisionMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first two nodes (rank 1 and 2) provide directly relevant evidence – node 1 notes \"their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge‑intensive tasks, their performance lags behind task‑specific architectures,\" and node 2 mentions \"cannot easily expand or revise their memory\" and \"may produce 'hallucinations'\" – while the later nodes (rank 3 and 4) are unrelated, as their reasons describe general‑purpose architectures and a benchmark citation. The relevant nodes are ranked higher than the irrelevant ones, yielding perfect contextual precision."
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence directly matches node 1 in the retrieval context, which states that their ability to access and precisely manipulate knowledge is still limited, leading to lagging performance on knowledge‑intensive tasks."
+        }
+    },
+    "On which datasets do the RAG models achieve state-of-the-art results according to the passage?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question about the datasets with no irrelevant content, demonstrating perfect relevance."
+        },
+        "FaithfulnessMetric": {
+            "score": 0.6666666666666666,
+            "reason": "The score is 0.67 because the actual output claims RAG approaches state‑of‑the‑art performance, which the retrieval context does not support—it only states that RAG‑Sequence outperforms BART on Open MS‑MARCO NLG."
+        }
+    }
+}
