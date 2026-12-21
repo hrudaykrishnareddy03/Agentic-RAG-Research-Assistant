@@ -20,7 +20,8 @@ def _tavily(query: str):
     if not key:
         return None
     from tavily import TavilyClient
-    return TavilyClient(api_key=key).search(query=query, max_results=3).get("results", [])
+    return TavilyClient(api_key=key).search(query=query, max_results=3,
+                                            timeout=20).get("results", [])
 
 
 def system_prompt(has_docs: bool) -> str:
@@ -60,21 +61,20 @@ def verify(llm, answer: str, evidence: list[str]) -> str:
     return _text(msg.content).strip() or answer
 
 
-def sources_md(used: list[dict]) -> str:
+def group_sources(used: list[dict]) -> list[dict]:
     docs, web = {}, {}
     for u in used:
         if u["kind"] == "doc":
             docs.setdefault(u["file"], set()).add(u["page"])
         else:
-            web[u["url"]] = u["label"]
-    lines = [f"- {f}, p. {', '.join(str(p) for p in sorted(pages))}"
-             for f, pages in docs.items()]
-    lines += [f"- [{label}]({url})" for url, label in web.items()]
-    return ("\n\n**Consulted**\n\n" + "\n".join(lines)) if lines else ""
+            web.setdefault(u["url"], u["label"])
+    out = [{"kind": "doc", "file": f, "pages": sorted(p)} for f, p in docs.items()]
+    out += [{"kind": "web", "label": label, "url": url} for url, label in web.items()]
+    return out
 
 
 def run_turn(session: dict, question: str, api_key: str):
-    """Generator: yields ('status', text) while working, then ('final', markdown)."""
+    """Generator: yields ('status', text) while working, then ('final', markdown, sources)."""
     llm = make_llm(api_key)
     has_docs = session.get("store") is not None
     used, evidence, searches = [], [], {"n": 0}
@@ -100,7 +100,8 @@ def run_turn(session: dict, question: str, api_key: str):
         searches["n"] += 1
         try:
             results = _tavily(query)
-        except Exception:
+        except Exception as e:
+            print(f"[turn] tavily error: {e!r}")
             return "Web search failed. Say that the web could not be searched right now."
         if results is None:
             return "Web search is not configured on this server."
@@ -120,6 +121,9 @@ def run_turn(session: dict, question: str, api_key: str):
     msgs = [{"role": m["role"], "content": m["content"][:1500]} for m in past]
     msgs.append({"role": "user", "content": question})
 
+    print(f"[turn] start, docs={has_docs}, history={len(past)}")
+    yield ("status", "Deciding where to look")
+
     final = ""
     for chunk in agent.stream({"messages": msgs}, config={"recursion_limit": 12},
                               stream_mode="updates"):
@@ -133,6 +137,7 @@ def run_turn(session: dict, question: str, api_key: str):
                         q = re.sub(r"[*_`]", "", str(tc["args"].get("query", "")))
                         what = ("Searching the documents" if tc["name"] == "search_documents"
                                 else "Searching the web")
+                        print(f"[turn] {what}: {q}")
                         yield ("status", f"{what}: {q}")
                 elif kind == "tool":
                     evidence.append(_text(m.content))
@@ -144,6 +149,7 @@ def run_turn(session: dict, question: str, api_key: str):
     else:
         all_evidence = session["evidence"] + evidence
         if all_evidence:
+            print("[turn] verifying")
             yield ("status", "Checking the answer against the sources")
             checked = verify(llm, final, all_evidence)
             if difflib.SequenceMatcher(None, final, checked).ratio() < 0.9:
@@ -156,7 +162,8 @@ def run_turn(session: dict, question: str, api_key: str):
                            {"role": "assistant", "content": final}]
     session["history"] = session["history"][-HISTORY_TURNS * 2:]
     session["evidence"] = (session["evidence"] + evidence)[-12:]
-    yield ("final", final + sources_md(used))
+    print("[turn] done")
+    yield ("final", final, group_sources(used))
 
 
 def friendly_error(e: Exception) -> str:
@@ -167,4 +174,6 @@ def friendly_error(e: Exception) -> str:
         return "The configured Gemini model is not available. The Space owner needs to update GEMINI_MODEL."
     if "API key" in msg or "API_KEY_INVALID" in msg or "PERMISSION_DENIED" in msg or "401" in msg:
         return "Google rejected this API key. Check that it was copied in full."
+    if "timed out" in msg.lower() or "timeout" in msg.lower() or "deadline" in msg.lower():
+        return "Google did not answer in time. Try again in a moment."
     return "Something went wrong while answering. Please try again."

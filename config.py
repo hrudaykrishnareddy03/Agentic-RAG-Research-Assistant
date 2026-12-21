@@ -18,11 +18,10 @@ MAX_WEB_SEARCHES = 4     # per question, protects your Tavily quota
 HISTORY_TURNS = 6        # past exchanges sent back to the model
 SESSION_TTL = 60 * 60    # seconds of inactivity before a session is dropped
 
-
 def make_llm(api_key: str):
     # The free tier allows about 15 requests a minute per key.
     limiter = InMemoryRateLimiter(requests_per_second=0.2,
                                   check_every_n_seconds=0.1,
                                   max_bucket_size=3)
     return ChatGoogleGenerativeAI(model=MODEL, google_api_key=api_key,
-                                  max_retries=3, rate_limiter=limiter)
+                                  max_retries=2, timeout=60, rate_limiter=limiter)
