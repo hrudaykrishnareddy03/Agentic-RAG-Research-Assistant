@@ -1,8 +1,8 @@
-
 import os
 import json
 import re
-from urllib import response
+import time
+import argparse
 from dotenv import load_dotenv
 
 from langchain_community.document_loaders import PyPDFLoader
@@ -11,11 +11,16 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()
 
-PDF_PATH = "evaluation/research.pdf"
-OUTPUT_PATH = "evaluation/dataset.json"
+parser = argparse.ArgumentParser()
+parser.add_argument("--dir", default=os.path.dirname(os.path.abspath(__file__)))
+parser.add_argument("--samples", type=int, default=12)
+args = parser.parse_args()
+HERE = args.dir
+PDF_PATH = os.path.join(HERE, "research.pdf")
+OUTPUT_PATH = os.path.join(HERE, "dataset.json")
 
 llm = ChatGoogleGenerativeAI(
-    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
+    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     temperature=0
 )
 
@@ -31,8 +36,8 @@ splitter = RecursiveCharacterTextSplitter(
 
 chunks = splitter.split_documents(pages)
 
-# Select up to 12 chunks spread across the document
-number_of_samples = min(12, len(chunks))
+# Select chunks spread across the document
+number_of_samples = min(args.samples, len(chunks))
 
 if number_of_samples == 0:
     raise ValueError("No text found in the PDF.")
@@ -62,6 +67,8 @@ for index, chunk in enumerate(selected_chunks):
     2. One accurate reference answer based only on the passage.
 
     Avoid vague questions.
+    The question must make sense on its own: never write "the passage",
+    "the authors" or "the described experiments"; name the method or paper.
     Do not use outside knowledge.
     Do not invent facts.
 
@@ -75,6 +82,7 @@ for index, chunk in enumerate(selected_chunks):
     {chunk.page_content}
     """
     result = llm.invoke(prompt)
+    time.sleep(5)  # stay under the free-tier request limit
     response = result.content
 
     if isinstance(response, list):
@@ -104,8 +112,6 @@ for index, chunk in enumerate(selected_chunks):
 
     except (json.JSONDecodeError, KeyError):
         print("Invalid generated item. Skipping.")
-
-os.makedirs("evaluation", exist_ok=True)
 
 with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
     json.dump(dataset, file, indent=4, ensure_ascii=False)
