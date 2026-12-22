@@ -6,6 +6,7 @@ import re
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
+from langgraph.errors import GraphRecursionError
 
 from config import HISTORY_TURNS, MAX_WEB_SEARCHES, make_llm, web_budget_ok
 from library import search_library
@@ -38,10 +39,14 @@ def build_tools(session, use_docs, use_web, found):
         return n
 
     searches = {"n": 0}
+    doc_searches = {"n": 0}
 
     @tool
     def search_documents(query: str) -> str:
         """Search the user's uploaded documents."""
+        if doc_searches["n"] >= 3:
+            return "Document search limit reached. Answer now with what you have."
+        doc_searches["n"] += 1
         out = []
         for d in search_library(session, query):
             meta = d.metadata
@@ -127,17 +132,26 @@ def run_turn(session: dict, question: str, api_key: str, use_docs: bool, use_web
     messages = session["history"][-HISTORY_TURNS * 2:] + [{"role": "user", "content": question}]
     final = ""
     yield ("status", "Thinking")
-    for chunk in agent.stream({"messages": messages}, config={"recursion_limit": 12},
-                              stream_mode="updates"):
-        for update in chunk.values():
-            for m in (update or {}).get("messages", []):
-                if m.type != "ai":
-                    continue
-                if not m.tool_calls:
-                    final = text_of(m.content)
-                for call in m.tool_calls:
-                    where = ("the documents" if call["name"] == "search_documents" else "the web")
-                    yield ("status", f"Searching {where}: {call['args'].get('query', '')}")
+    try:
+        for chunk in agent.stream({"messages": messages}, config={"recursion_limit": 20},
+                                  stream_mode="updates"):
+            for update in chunk.values():
+                for m in (update or {}).get("messages", []):
+                    if m.type != "ai":
+                        continue
+                    if not m.tool_calls:
+                        final = text_of(m.content)
+                    for call in m.tool_calls:
+                        where = ("the documents" if call["name"] == "search_documents" else "the web")
+                        yield ("status", f"Searching {where}: {call['args'].get('query', '')}")
+
+    except GraphRecursionError:
+        # The model kept calling tools: answer once from what was already found.
+        notes = "\n\n".join(f"[{n}] {e['text']}" for n, e in found.items())
+        final = text_of(llm.invoke(
+            [SystemMessage(content=prompt)] + messages
+            + [HumanMessage(content=f"Do not search. Answer from this evidence:\n{notes}")]
+        ).content)
 
     evidence = {**{e["id"]: e for e in session["evidence"]}, **found}
     if not final.strip():

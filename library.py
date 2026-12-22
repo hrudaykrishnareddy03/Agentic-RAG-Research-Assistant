@@ -80,7 +80,7 @@ def remove_file(s, name: str):
         s["store"].delete(ids=ids)
 
 
-def search_library(s, query: str, k: int = 4):
+def search_library(s, query: str, k: int = 8):
     """Return up to k chunks, keeping only the ones that are actually close to the query."""
     if not s["files"] or s["store"] is None:
         return []
