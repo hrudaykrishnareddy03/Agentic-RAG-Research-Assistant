@@ -1,331 +1,128 @@
+"""Score the saved answers with DeepEval, using a Groq model as judge.
 
-import os
+  python evaluation/eval_rag.py            # all questions
+  python evaluation/eval_rag.py --limit 2  # quick check
+
+Progress is saved after every score. A score is redone if its answer has changed.
+"""
+import argparse
+import hashlib
 import json
+import os
+import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-
+from deepeval.metrics import (AnswerRelevancyMetric, ContextualPrecisionMetric,
+                              ContextualRecallMetric, ContextualRelevancyMetric,
+                              FaithfulnessMetric)
 from deepeval.models import DeepEvalBaseLLM
 from deepeval.test_case import LLMTestCase
-
-from deepeval.metrics import (
-    AnswerRelevancyMetric,
-    FaithfulnessMetric,
-    ContextualRelevancyMetric,
-    ContextualPrecisionMetric,
-    ContextualRecallMetric
-)
-
-
-# --------------------------------------------------
-# 1. Environment configuration
-# --------------------------------------------------
+from langchain_groq import ChatGroq
 
 load_dotenv()
 
-DATASET_PATH = "evaluation/dataset.json"
-ANSWERS_PATH = "evaluation/generated_answers.json"
-RESULTS_PATH = "evaluation/metric_results.json"
+HERE = Path(__file__).resolve().parent
+JUDGE = os.getenv("JUDGE_MODEL", "openai/gpt-oss-120b")
+THRESHOLD = 0.7
+METRICS = [AnswerRelevancyMetric, FaithfulnessMetric, ContextualRelevancyMetric,
+           ContextualPrecisionMetric, ContextualRecallMetric]
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-
-if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY is missing from .env")
-
-
-# --------------------------------------------------
-# 2. Custom Groq model for DeepEval
-# --------------------------------------------------
 
 class GroqJudge(DeepEvalBaseLLM):
-
     def __init__(self):
-        self.model = ChatGroq(
-            model="openai/gpt-oss-120b",
-            temperature=0,
-            api_key=GROQ_API_KEY
-        )
+        self.model = ChatGroq(model=JUDGE, temperature=0, max_retries=8,
+                              api_key=os.environ["GROQ_API_KEY"])
 
     def load_model(self):
         return self.model
 
     def get_model_name(self):
-        return "Groq GPT-OSS 120B"
-
-    def generate(self, prompt: str, schema=None):
-
-        if schema is not None:
-            structured_model = self.model.with_structured_output(
-                schema,
-                method="json_schema",
-                strict=False
-            )
-
-            return structured_model.invoke(prompt)
-
-        response = self.model.invoke(prompt)
-        return response.content
-
-    async def a_generate(self, prompt: str, schema=None):
-
-        if schema is not None:
-            structured_model = self.model.with_structured_output(
-                schema,
-                method="json_schema",
-                strict=False
-            )
-
-            return await structured_model.ainvoke(prompt)
-
-        response = await self.model.ainvoke(prompt)
-        return response.content
-
-
-# --------------------------------------------------
-# 3. Load evaluation dataset
-# --------------------------------------------------
-
-print("Loading evaluation dataset...")
-
-with open(DATASET_PATH, "r", encoding="utf-8") as file:
-    dataset = json.load(file)
-
-# Evaluate first 6 questions
-dataset = dataset[:6]
-
-print(f"Total questions selected: {len(dataset)}")
-
-
-# --------------------------------------------------
-# 4. Load previously generated answers
-# --------------------------------------------------
-
-print("\nLoading saved answers...")
-
-if not os.path.exists(ANSWERS_PATH):
-    raise FileNotFoundError(
-        "generated_answers.json not found. "
-        "Generate answers before running evaluation."
-    )
-
-with open(ANSWERS_PATH, "r", encoding="utf-8") as file:
-    saved_answers = json.load(file)
-
-
-# --------------------------------------------------
-# 5. Create DeepEval test cases
-# --------------------------------------------------
-
-test_cases = []
-
-for index, item in enumerate(dataset):
-
-    question = item["question"]
-
-    if question not in saved_answers:
-        raise ValueError(
-            f"Missing generated answer for question: {question}"
-        )
-
-    saved_item = saved_answers[question]
-
-    actual_answer = saved_item["actual_output"]
-    retrieval_context = saved_item["retrieval_context"]
-
-    test_case = LLMTestCase(
-        input=question,
-        actual_output=actual_answer,
-        expected_output=item["expected_answer"],
-        retrieval_context=retrieval_context
-    )
-
-    test_cases.append(test_case)
-
-    print(f"Loaded answer {index + 1}/{len(dataset)}")
-
-
-# --------------------------------------------------
-# 6. Initialize Groq judge
-# --------------------------------------------------
-
-print("\nInitializing Groq evaluation model...")
-
-judge_model = GroqJudge()
-
-print("Groq judge initialized successfully.")
-
-
-# --------------------------------------------------
-# 7. Define evaluation metrics
-# --------------------------------------------------
-
-metrics = [
-
-    AnswerRelevancyMetric(
-        threshold=0.7,
-        model=judge_model,
-        async_mode=False
-    ),
-
-    FaithfulnessMetric(
-        threshold=0.7,
-        model=judge_model,
-        async_mode=False
-    ),
-
-    ContextualRelevancyMetric(
-        threshold=0.7,
-        model=judge_model,
-        async_mode=False
-    ),
-
-    ContextualPrecisionMetric(
-        threshold=0.7,
-        model=judge_model,
-        async_mode=False
-    ),
-
-    ContextualRecallMetric(
-        threshold=0.7,
-        model=judge_model,
-        async_mode=False
-    )
-]
-
-
-# --------------------------------------------------
-# 8. Load previous evaluation results
-# --------------------------------------------------
-
-if os.path.exists(RESULTS_PATH):
-
-    with open(RESULTS_PATH, "r", encoding="utf-8") as file:
-        metric_results = json.load(file)
-
-    print("\nPrevious evaluation results loaded.")
-
-else:
-    metric_results = {}
-
-
-# --------------------------------------------------
-# 9. Run sequential evaluation with checkpointing
-# --------------------------------------------------
-
-print("\nStarting Groq-based DeepEval evaluation...")
-
-for index, test_case in enumerate(test_cases):
-
-    question = test_case.input
-
-    print(f"\n{'=' * 55}")
-    print(f"Test case {index + 1}/{len(test_cases)}")
-    print("Question:", question)
-
-    if question not in metric_results:
-        metric_results[question] = {}
-
-    for metric in metrics:
-
-        metric_name = metric.__class__.__name__
-
-        # Skip completed metrics
-        if metric_name in metric_results[question]:
-
-            print(f"\nSkipping {metric_name} - already completed")
-            continue
-
-        print(f"\nRunning {metric_name}...")
-
-        try:
-
-            # Synchronous evaluation using Groq
-            metric.measure(test_case)
-
-            score = metric.score
-            reason = metric.reason
-
-            metric_results[question][metric_name] = {
-                "score": score,
-                "reason": reason
-            }
-
-            # Save after every successful metric
-            with open(RESULTS_PATH, "w", encoding="utf-8") as file:
-
-                json.dump(
-                    metric_results,
-                    file,
-                    indent=4,
-                    ensure_ascii=False,
-                    default=str
-                )
-
-            print(f"Score: {score}")
-            print(f"Reason: {reason}")
-
-        except Exception as error:
-
-            print(f"\nError during {metric_name}: {error}")
-            print("Completed results have been saved.")
-            print("Fix the issue and rerun the script to resume.")
-
-            raise
-
-
-# --------------------------------------------------
-# 10. Calculate average metric scores
-# --------------------------------------------------
-
-print("\n" + "=" * 55)
-print("FINAL EVALUATION SUMMARY")
-print("=" * 55)
-
-metric_averages = {}
-
-for metric in metrics:
-
-    metric_name = metric.__class__.__name__
-
-    scores = []
-
-    for question in metric_results:
-
-        result = metric_results[question].get(metric_name)
-
-        if result and isinstance(result.get("score"), (int, float)):
-            scores.append(result["score"])
-
-    if scores:
-
-        average = sum(scores) / len(scores)
-
-        metric_averages[metric_name] = {
-            "average_score": round(average, 4),
-            "completed_questions": len(scores)
-        }
-
-        print(
-            f"{metric_name}: "
-            f"{average:.4f} ({len(scores)} questions)"
-        )
-
-
-# --------------------------------------------------
-# 11. Save final summary
-# --------------------------------------------------
-
-SUMMARY_PATH = "evaluation/evaluation_summary.json"
-
-with open(SUMMARY_PATH, "w", encoding="utf-8") as file:
-
-    json.dump(
-        metric_averages,
-        file,
-        indent=4,
-        ensure_ascii=False
-    )
-
-print("\nEvaluation completed!")
-print(f"Detailed results: {RESULTS_PATH}")
-print(f"Average scores: {SUMMARY_PATH}")
+        return f"Groq {JUDGE}"
+
+    def _llm(self, schema):
+        if schema is None:
+            return self.model
+        return self.model.with_structured_output(schema, method="json_schema", strict=False)
+
+    def generate(self, prompt, schema=None):
+        result = self._llm(schema).invoke(prompt)
+        return result if schema else result.content
+
+    async def a_generate(self, prompt, schema=None):
+        result = await self._llm(schema).ainvoke(prompt)
+        return result if schema else result.content
+
+
+def load(name, default=None):
+    """Read a JSON file from the evaluation folder (see --dir)."""
+    path = HERE / name
+    if not path.exists():
+        if default is None:
+            sys.exit(f"{name} not found")
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save(name, data):
+    (HERE / name).write_text(json.dumps(data, indent=4, ensure_ascii=False), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--dir", type=Path, default=Path(__file__).resolve().parent)
+    args = parser.parse_args()
+    global HERE
+    HERE = args.dir
+    if not os.getenv("GROQ_API_KEY"):
+        sys.exit("GROQ_API_KEY is missing from .env")
+
+    dataset = load("dataset.json")[:args.limit]
+    answers = load("generated_answers.json")
+    missing = [d["question"] for d in dataset if d["question"] not in answers]
+    if missing:
+        sys.exit(f"{len(missing)} questions have no answer. Run generate_answers.py first.")
+
+    results = load("metric_results.json", {})
+    judge = GroqJudge()
+    scores = {m.__name__: [] for m in METRICS}
+
+    for i, item in enumerate(dataset, 1):
+        question = item["question"]
+        saved = answers[question]
+        context = saved["retrieval_context"] or ["(nothing retrieved)"]
+        stamp = hashlib.sha256(json.dumps(
+            [JUDGE, item["expected_answer"], saved["actual_output"], context]
+        ).encode()).hexdigest()[:16]
+        case = LLMTestCase(input=question, actual_output=saved["actual_output"],
+                           expected_output=item["expected_answer"], retrieval_context=context)
+        done = results.setdefault(question, {})
+        print(f"\n[{i}/{len(dataset)}] {question}")
+
+        for metric_class in METRICS:
+            name = metric_class.__name__
+            if done.get(name, {}).get("stamp") != stamp:
+                metric = metric_class(threshold=THRESHOLD, model=judge, async_mode=False)
+                try:
+                    metric.measure(case)
+                except Exception as e:
+                    print(f"  {name}: FAILED ({str(e)[:150]})")
+                    continue
+                done[name] = {"score": metric.score, "reason": metric.reason, "stamp": stamp}
+                save("metric_results.json", results)
+            scores[name].append(done[name]["score"])
+            print(f"  {name}: {done[name]['score']:.2f}")
+
+    summary = {
+        name: {"average_score": round(sum(s) / len(s), 4),
+               "passed": sum(x >= THRESHOLD for x in s),
+               "completed_questions": len(s), "total_questions": len(dataset)}
+        for name, s in scores.items() if s
+    }
+    save("evaluation_summary.json", summary)
+    print("\n" + json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()
