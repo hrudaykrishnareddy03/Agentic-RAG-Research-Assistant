@@ -1,0 +1,32 @@
+{
+    "AnswerRelevancyMetric": {
+        "average_score": 0.9506,
+        "passed": 12,
+        "completed_questions": 12,
+        "total_questions": 12
+    },
+    "FaithfulnessMetric": {
+        "average_score": 1.0,
+        "passed": 12,
+        "completed_questions": 12,
+        "total_questions": 12
+    },
+    "ContextualRelevancyMetric": {
+        "average_score": 0.1503,
+        "passed": 1,
+        "completed_questions": 12,
+        "total_questions": 12
+    },
+    "ContextualPrecisionMetric": {
+        "average_score": 0.566,
+        "passed": 6,
+        "completed_questions": 12,
+        "total_questions": 12
+    },
+    "ContextualRecallMetric": {
+        "average_score": 0.75,
+        "passed": 9,
+        "completed_questions": 12,
+        "total_questions": 12
+    }
+}

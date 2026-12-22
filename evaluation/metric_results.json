@@ -1,34 +1,326 @@
 {
     "Why does the performance of large pre-trained language models lag behind task-specific architectures on knowledge-intensive NLP tasks?": {
         "AnswerRelevancyMetric": {
-            "score": 1.0,
-            "reason": "The score is 1.00 because the response directly answered the question with no irrelevant statements, fully addressing the query."
+            "score": 0.8571428571428571,
+            "reason": "The score is 0.86 because the answer included a meta‑statement about source support, which does not address why large pre‑trained models lag behind task‑specific architectures on knowledge‑intensive tasks. That irrelevant line prevents a higher score, though the core explanation was solid.",
+            "stamp": "a9fda02128474b62"
         },
         "FaithfulnessMetric": {
             "score": 1.0,
-            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context."
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "a9fda02128474b62"
         },
         "ContextualRelevancyMetric": {
-            "score": 0.42857142857142855,
-            "reason": "The score is 0.43 because most of the retrieved statements are unrelated to the question (e.g., they discuss GLUE benchmarks, GPT‑2 generation quality, or citation details), while only a few directly address the performance gap, such as \"On knowledge‑intensive tasks, their performance lags behind task‑specific architectures.\" and \"Their ability to access and precisely manipulate knowledge is still limited.\""
+            "score": 0.8717948717948718,
+            "reason": "The score is 0.87 because the retrieval context contains directly relevant statements such as \"On knowledge-intensive tasks, their performance lags behind task-specific architectures\" and \"Their ability to access and precisely manipulate knowledge is still limited,\" which address the question, while many other statements (e.g., about GLUE benchmarks, provenance, or differentiable access mechanisms) are unrelated, as noted in the irrelevancy list. This mix of relevant and irrelevant content yields a high but not perfect relevance score.",
+            "stamp": "a9fda02128474b62"
         },
         "ContextualPrecisionMetric": {
             "score": 1.0,
-            "reason": "The score is 1.00 because the first two nodes (rank 1 and 2) provide directly relevant evidence – node 1 notes \"their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge‑intensive tasks, their performance lags behind task‑specific architectures,\" and node 2 mentions \"cannot easily expand or revise their memory\" and \"may produce 'hallucinations'\" – while the later nodes (rank 3 and 4) are unrelated, as their reasons describe general‑purpose architectures and a benchmark citation. The relevant nodes are ranked higher than the irrelevant ones, yielding perfect contextual precision."
+            "reason": "The score is 1.00 because the first node (rank 1) directly addresses the question, stating \"their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge‑intensive tasks, their performance lags behind task‑specific architectures,\" while all subsequent nodes are irrelevant, so the relevant node is ranked highest.",
+            "stamp": "a9fda02128474b62"
         },
         "ContextualRecallMetric": {
             "score": 1.0,
-            "reason": "The score is 1.00 because the sentence directly matches node 1 in the retrieval context, which states that their ability to access and precisely manipulate knowledge is still limited, leading to lagging performance on knowledge‑intensive tasks."
+            "reason": "The score is 1.00 because the sentence is fully supported by node 1 in the retrieval context, which directly covers the claim about limited knowledge access and performance lag.",
+            "stamp": "a9fda02128474b62"
         }
     },
     "On which datasets do the RAG models achieve state-of-the-art results according to the passage?": {
         "AnswerRelevancyMetric": {
             "score": 1.0,
-            "reason": "The score is 1.00 because the response directly answered the question about the datasets with no irrelevant content, demonstrating perfect relevance."
+            "reason": "The score is 1.00 because the response directly answered the question about the datasets with no irrelevant content, demonstrating perfect relevance.",
+            "stamp": "1f2f87aa9ff0cce5"
         },
         "FaithfulnessMetric": {
-            "score": 0.6666666666666666,
-            "reason": "The score is 0.67 because the actual output claims RAG approaches state‑of‑the‑art performance, which the retrieval context does not support—it only states that RAG‑Sequence outperforms BART on Open MS‑MARCO NLG."
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "1f2f87aa9ff0cce5"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.07407407407407407,
+            "reason": "The score is 0.07 because the context never names any dataset where RAG attains state‑of‑the‑art results—only generic scores like \"RAG‑Token achieves exact match scores of 43.5 on NQ, 54.8 on TQA...\"—and the irrelevancy notes repeatedly state \"No statements found in provided context\" and that the statements \"do not mention any datasets or state‑of‑the‑art results.\"",
+            "stamp": "1f2f87aa9ff0cce5"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0.20833333333333331,
+            "reason": "The score is 0.21 because only the 6th and 8th nodes actually mention datasets (e.g., the 6th node says \"Table 6 lists results for several tasks, including \\\"NQ\\\" (Natural Questions), \\\"WQ\\\" (WebQuestions) and \\\"CT\\\" (CuratedTrec)\" and the 8th node repeats this), while the higher‑ranked nodes are irrelevant – the 1st node \"does not mention any datasets\", the 2nd node \"provides no information about specific datasets\", the 3rd node \"does not reference any evaluation datasets\", etc. These irrelevant nodes being ranked before the relevant ones lower the contextual precision, yielding the current low score.",
+            "stamp": "1f2f87aa9ff0cce5"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because sentence 1 is directly supported by node 9 in retrieval context, which lists RAG performance on NQ, TQA, WQ, and CT, confirming the state-of-the-art claim.",
+            "stamp": "1f2f87aa9ff0cce5"
+        }
+    },
+    "How are Wikipedia articles prepared for use as the non-parametric knowledge source in the described experiments?": {
+        "AnswerRelevancyMetric": {
+            "score": 0.8,
+            "reason": "The score is 0.80 because the response contains an irrelevant comment about statement changes that does not explain how Wikipedia articles are prepared, limiting its relevance and preventing a higher score.",
+            "stamp": "f0192b41aee929c3"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "f0192b41aee929c3"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.13043478260869565,
+            "reason": "The score is 0.13 because most of the retrieved context is unrelated (e.g., it discusses “Closed‑Book QA”, model initialization, evaluation metrics, etc., as listed in the irrelevancy reasons), while only a few statements actually address Wikipedia article preparation – \"We use a single Wikipedia dump for our non‑parametric knowledge source.\", \"We use the December 2018 dump.\", \"Each Wikipedia article is split into disjoint 100‑word chunks, to make a total of 21M documents.\", \"We build a single MIPS index using FAISS with a Hierarchical Navigable Small World approximation for fast retrieval.\" This limited relevance results in a low contextual relevancy score.",
+            "stamp": "f0192b41aee929c3"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node gives a direct match, quoting “Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents”, and all other nodes are less relevant and appear later in the ranking.",
+            "stamp": "f0192b41aee929c3"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence exactly matches node 1 in the retrieval context, which mentions splitting each Wikipedia article into disjoint 100‑word chunks and the total of 21 million documents.",
+            "stamp": "f0192b41aee929c3"
+        }
+    },
+    "What specialized pre-training technique do REALM and T5+SSM use that RAG achieves strong results without?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question with no irrelevant statements, fully meeting the request.",
+            "stamp": "69e0b0b2e2864f6b"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "69e0b0b2e2864f6b"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.06818181818181818,
+            "reason": "The score is 0.07 because almost all retrieved statements are unrelated—e.g., they discuss document count, metrics, hardware, etc.—while only a few lines directly address the pre‑training technique, such as \"Unlike REALM and T5+SSM, RAG enjoys strong results without expensive, specialized “salient span masking” pre‑training\" and the note about not needing to update the document encoder. The overwhelming irrelevance drives the low score.",
+            "stamp": "69e0b0b2e2864f6b"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0.25,
+            "reason": "The score is 0.25 because the first three nodes (rank 1‑3) are irrelevant – e.g., node 1 says \"The text only discusses retrieval document count and performance, without mentioning salient span masking or the pre‑training technique,\" node 2 notes \"It lists dataset sizes and model parameters, but does not refer to salient span masking…,\" and node 3 describes \"classification task variants, unrelated to the specialized pre‑training technique.\" These irrelevant nodes appear before the only relevant node at rank 4, which correctly states \"Unlike REALM and T5+SSM, RAG enjoys strong results without expensive, specialized “salient span masking” pre‑training [20].\" The presence of many lower‑ranked irrelevant nodes drags the precision down, leaving the score at a modest 0.25.",
+            "stamp": "69e0b0b2e2864f6b"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence is directly supported by node 3 in retrieval context, which contains the phrase “without expensive, specialized “salient span masking” pre-training,” perfectly matching the expected output.",
+            "stamp": "69e0b0b2e2864f6b"
+        }
+    },
+    "What is the generation produced by the RAG-T model for the Jeopardy Question Generation task with the input 'Washington'?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the answer directly addressed the question with no irrelevant statements, earning a perfect relevancy rating.",
+            "stamp": "76e85073a7522746"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "76e85073a7522746"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because none of the retrieved statements address the specific generation for the Jeopardy task with input 'Washington'; all listed reasons (e.g., \"The statement discusses \\\"null document mechanisms may not be necessary for RAG\\\" and retrieval relevance, which are unrelated to the specific generation output...\" and \"The statement provides performance percentages ... but does not contain the actual generation ...\") demonstrate that the context is irrelevant.",
+            "stamp": "76e85073a7522746"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0,
+            "reason": "The score is 0.00 because every retrieved node is irrelevant. The first node (rank 1) says \"The document discusses RAG model parameters (e.g., \\\"Our RAG models contain the trainable parameters...\\\") and contains no information about Washington state or the expected Jeopardy generation,\" and the second node (rank 2) notes \"The text describes RAG performance on QA tasks and mentions hallucination rates, but does not reference Washington or the target generation.\" All subsequent nodes similarly lack any Washington‑related content, so no relevant node appears above any irrelevant one, yielding a contextual precision of zero.",
+            "stamp": "76e85073a7522746"
+        },
+        "ContextualRecallMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because no node in the retrieval context mentions a U.S. state or a president, so the sentence cannot be attributed to any retrieved node.",
+            "stamp": "76e85073a7522746"
+        }
+    },
+    "How does the authors' work build upon previous successes in single-task retrieval, according to the passage?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question with no irrelevant statements, fully addressing the input.",
+            "stamp": "0122424829cf2f9d"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "0122424829cf2f9d"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.5227272727272727,
+            "reason": "The score is 0.52 because, although the context includes relevant statements such as \"Our work unifies previous successes in incorporating retrieval into individual tasks...\" and \"Learned retrieval improves results for all tasks,\" many retrieved sentences are unrelated to how the authors build on prior single‑task retrieval successes (e.g., \"The statement only describes performance metrics...\"), resulting in only moderate relevance.",
+            "stamp": "0122424829cf2f9d"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node (rank 1) says \"uniﬁes previous successes ...\" and the second node (rank 2) notes \"while we show that a single retrieval‑based architecture can be ﬁne‑tuned for strong performance on a variety of tasks,\" while nodes ranked 3‑8 give reasons that do not mention unifying prior retrieval successes, so the relevant nodes are correctly placed above the irrelevant ones.",
+            "stamp": "0122424829cf2f9d"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence is directly supported by node 1 in retrieval context, which states the same claim.",
+            "stamp": "0122424829cf2f9d"
+        }
+    },
+    "Who are the authors of the paper titled 'Reading Wikipedia to Answer Open-Domain Questions'?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question about the paper's authors with no irrelevant content, demonstrating perfect relevance.",
+            "stamp": "34eac4a5380c57bb"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "34eac4a5380c57bb"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because none of the retrieved statements mention the authors of \"Reading Wikipedia to Answer Open-Domain Questions\"—all the listed excerpts (e.g., \"MSMARCO is an open-domain abstractive QA task\", \"The statement about RAG relying on parametric knowledge\", \"The statement refers to \"Stephen Robertson and Hugo Zaragoza\" etc.) are unrelated to the authorship query, so the context provides no relevant information.",
+            "stamp": "34eac4a5380c57bb"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0,
+            "reason": "The score is 0.00 because every retrieved node fails to mention the requested paper or its authors. For example, the first node (rank 1) says “The text discusses RAG, open‑domain QA and related experiments but does not mention the paper … or any of its authors.” The second node (rank 2) notes “The passage describes RAG performance and datasets, with no reference to the target paper or its authors,” and this pattern repeats through all nodes, each stating they lack any citation of the paper or its authors. Since all nodes are irrelevant and are ranked above any (non‑existent) relevant node, contextual precision cannot be higher than zero.",
+            "stamp": "34eac4a5380c57bb"
+        },
+        "ContextualRecallMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because none of the retrieval nodes contain the full author list; only \"Jason Weston\" appears (e.g., node 5), so the expected sentence cannot be attributed to any node.",
+            "stamp": "34eac4a5380c57bb"
+        }
+    },
+    "Who are the authors of the paper titled 'Billion-scale similarity search with gpus'?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question about the paper's authors with no irrelevant content, earning a perfect relevancy rating.",
+            "stamp": "13705419251b11b2"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "13705419251b11b2"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.02564102564102564,
+            "reason": "The score is 0.03 because almost all retrieved statements are unrelated (e.g., they discuss RAG models, FAISS, mixed‑precision training, code porting, etc.), and only one line actually mentions the authors – \"Jeff Johnson, Matthijs Douze, and Hervé Jégou. Billion‑scale similarity search with gpus.\" Hence the context is largely irrelevant.",
+            "stamp": "13705419251b11b2"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0.5,
+            "reason": "The score is 0.50 because the relevant node (rank 2) is preceded by an irrelevant node (rank 1) and followed by many irrelevant nodes. Node 1’s reason says \"The text discusses RAG models, FAISS and GPU training but does not mention the paper or its authors...\", showing it should be ranked lower. Node 2’s reason states \"It directly cites the target paper with its authors: \\\"[23] Jeff Johnson, Matthijs Douze, and Hervé Jégou. Billion-scale similarity search with gpus...\\\"\", confirming its relevance. The early placement of an irrelevant node drags the contextual precision down to 0.5.",
+            "stamp": "13705419251b11b2"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because sentence 1 directly matches the 2nd node in retrieval context, which includes \"Jeff Johnson, Matthijs Douze, and Hervé Jégou\".",
+            "stamp": "13705419251b11b2"
+        }
+    },
+    "According to reference [42], what is the title of the paper authored by Preksha Nema and Mitesh M. Khapra?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the query with no irrelevant content, perfectly matching the input request.",
+            "stamp": "01cd6ed959f1dfd6"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "01cd6ed959f1dfd6"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because none of the retrieved statements mention the title of the paper by Preksha Nema and Mitesh M. Khapra or reference [42]; every reason notes irrelevance, e.g., \"The statement discusses AI misuse and does not mention the title of the paper by Preksha Nema and Mitesh M. Khapra (reference [42])\" and \"The statement is about job automation and contains no information about the requested paper title\". Hence there is no relevant content to answer the query.",
+            "stamp": "01cd6ed959f1dfd6"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0,
+            "reason": "The score is 0.00 because every retrieved node is irrelevant. For example, node 1 states \"The text discusses AI risks and acknowledgments, but does not mention the paper title or the authors Preksha Nema and Mitesh M. Khapra.\", node 2 notes \"This excerpt lists a conference reference (EMNLP) unrelated to the requested paper title or authors.\", and node 3 mentions \"It describes pre‑trained models and BART, with no reference to the target paper or its authors.\" All nodes lack the requested citation, so they would need to be ranked below any truly relevant nodes, which are absent, resulting in a precision of zero.",
+            "stamp": "01cd6ed959f1dfd6"
+        },
+        "ContextualRecallMetric": {
+            "score": 0.0,
+            "reason": "The score is 0.00 because no node in the retrieval context contains the phrase \"Towards a better metric for evaluating question generation systems\".",
+            "stamp": "01cd6ed959f1dfd6"
+        }
+    },
+    "Who are the authors of the paper titled 'SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems' listed in reference [61]?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response was completely on-topic and contained no irrelevant statements.",
+            "stamp": "272baffcb5bfa221"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "272baffcb5bfa221"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.038461538461538464,
+            "reason": "The score is 0.04 because almost all retrieved statements are unrelated (e.g., \"The statement 'GLUE: A multi-task benchmark and analysis platform for natural language understanding.' does not provide any information about the authors of the SuperGLUE paper.\"), and only one statement actually lists the authors: \"Alex Wang, Yada Pruksachatkun, Nikita Nangia, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel Bowman. SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems.\"",
+            "stamp": "272baffcb5bfa221"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node (rank 1) includes the citation with the author list – \"The first document contains the citation '[61] Alex Wang, Yada Pruksachatkun, Nikita Nangia, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel Bowman. SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems'\" – and all later nodes (ranks 2‑8) are irrelevant, e.g., \"The second document discusses nearest neighbor language models...\" etc., so the relevant node is ranked highest.",
+            "stamp": "272baffcb5bfa221"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the authors list is directly found in node 1 of the retrieval context, matching the expected output perfectly.",
+            "stamp": "272baffcb5bfa221"
+        }
+    },
+    "How does RAG make use of multiple answer annotations for Natural Questions and WebQuestions?": {
+        "AnswerRelevancyMetric": {
+            "score": 0.75,
+            "reason": "The score is 0.75 because the response mostly addressed how RAG uses multiple answer annotations, but it also included irrelevant discussion about statement changes unrelated to RAG's handling, preventing a higher score.",
+            "stamp": "bc51b12d1bf7c441"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "bc51b12d1bf7c441"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.02631578947368421,
+            "reason": "The score is 0.03 because the majority of retrieved statements are unrelated (e.g., they discuss TriviaQA, MSMARCO, Jeopardy, or generic model details) and only one line directly answers the query: \"For RAG, we also make use of multiple annotation examples for Natural Questions and WebQuestions by training the model with each (q,a) pair separately, leading to a small increase in accuracy.\" The scarcity of relevant content results in a very low relevancy score.",
+            "stamp": "bc51b12d1bf7c441"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the only relevant node appears at rank 1 – it even says \"For RAG, we also make use of multiple annotation examples for Natural Questions and WebQuestions by training the model with each (q,a) pair separately, leading to a small increase in accuracy.\" All subsequent nodes (ranks 2-8) lack any mention of multiple answer annotations, so the irrelevant nodes are correctly ranked lower.",
+            "stamp": "bc51b12d1bf7c441"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because sentence 1 is directly supported by node 1 in the retrieval context, which mentions training the model with each (q,a) pair separately and the resulting small accuracy increase.",
+            "stamp": "bc51b12d1bf7c441"
+        }
+    },
+    "What issue did Perez et al. discover when optimizing a retrieval component to enhance performance on downstream tasks?": {
+        "AnswerRelevancyMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the response directly answered the question about Perez et al.'s issue with no irrelevant content, fully meeting the query.",
+            "stamp": "dd3513e2a3ac364d"
+        },
+        "FaithfulnessMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating perfect alignment with the retrieval context.",
+            "stamp": "dd3513e2a3ac364d"
+        },
+        "ContextualRelevancyMetric": {
+            "score": 0.045454545454545456,
+            "reason": "The score is 0.05 because the vast majority of the context is unrelated (e.g., \"The number of training, development and test datapoints...\"), and only two sentences actually mention Perez et al.: \"Perez et al. also found spurious retrieval results when optimizing a retrieval component...\" and \"Perez et al. [46] also found spurious retrieval results.\" These provide minimal relevance to the query, resulting in a very low score.",
+            "stamp": "dd3513e2a3ac364d"
+        },
+        "ContextualPrecisionMetric": {
+            "score": 0.8333333333333333,
+            "reason": "The score is 0.83 because node 1 correctly cites the spurious retrieval issue (\"Perez et al. [46] also found spurious retrieval results when optimizing a retrieval component in order to improve performance on downstream tasks.\"), node 3 repeats the same finding, but node 2 is irrelevant (\"This document discusses retrieval performance metrics and does not mention Perez et al. or spurious retrieval results.\") and additional irrelevant nodes follow, so relevant nodes are not ranked exclusively at the top.",
+            "stamp": "dd3513e2a3ac364d"
+        },
+        "ContextualRecallMetric": {
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence is directly supported by node 1 (also appearing in node 4) in the retrieval context, which contains the same phrasing.",
+            "stamp": "dd3513e2a3ac364d"
         }
     }
 }
