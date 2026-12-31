@@ -1,0 +1,504 @@
+[
+    {
+        "user_input": "What is the Transformer architecture based on?",
+        "reference": "It is based solely on attention mechanisms, with no recurrence or convolutions.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *Attention Is All You Need* paper, the Transformer architecture is based **solely on attention mechanisms** (specifically self-attention), completely dispensing with recurrence and convolutions entirely.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3v6cgteFjaIvPVooA0Gr2stDEa2LJiZviMgW7m/J+JdJyE0RzIS919cPIUpU7TjxqGV4dZCxS8+A20SSikpHgD3ae4OENkB1rIcXiImB9KbyJt/YXM3D5+mD39Trg9ksjn3R0tiYkxRauBs8/ZdO2QHKCyHglOlYw1TpzwnmG9JDSBA5AWAoHNFeAKHOKlpf/7C4AmjjP7JLLW4mA=="
+                }
+            }
+        ],
+        "retrieved_contexts": "It is based solely on attention mechanisms, with no recurrence or convolutions."
+    },
+    {
+        "user_input": "What BLEU score did the Transformer achieve on WMT 2014 English-to-German?",
+        "reference": "The big Transformer model achieved 28.4 BLEU.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the Transformer achieved the following BLEU scores on the WMT 2014 English-to-German translation task (evaluated on `newstest2014`):\n\n* **Transformer (big):** **28.4** BLEU (establishing a new state-of-the-art, outperforming previous models and ensembles by more than 2.0 BLEU).\n* **Transformer (base model):** **27.3** BLEU.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3vnmCSABRxNEX/ESmvQj85xz5bRhSUYKo9IneGcC1hc3prWXX2+zCcv65kZOamaZafW7/tqKgrohDh30mA4xnMkWCoLDGas1qw/Noq5dbl6a8OHDaTTJ1UknGgfNk0il58NmiQrwp5WP7NbcCLQ/D9BbmZzx+aAS/aelIvLV+V1Rsc/M2R12/SqkGKBOrr7IYWqysXOW/iO7qkLcWQ="
+                }
+            }
+        ],
+        "retrieved_contexts": "The big Transformer model achieved 28.4 BLEU."
+    },
+    {
+        "user_input": "What BLEU score did the Transformer achieve on English-to-French?",
+        "reference": "The big Transformer model achieved 41.0 BLEU.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the big Transformer model achieved a BLEU score of **41.0** on the WMT 2014 English-to-French translation task (surpassing previous single models), while the abstract notes achieving **41.1** (outperforming the previous single state-of-the-art model by 0.7 BLEU).",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3shFkXVFq6IBfE4tIsikzfETlIsNoJpS52oZF0xzecHTVEOt8gZCAcL+7DVfT86FGQJtnx5wtvL0E9X63xRCWuXVBWvgk0iD962UB4hqNCtNTkt99cA+SXMdoKHwxpjd0Srqek5wYd5BCYrJBrnk2yTE4QIA2lTEa8GdEP+EQjfcWc1Ij+Vqaz/L732Owvn3Ogzd4hsOuCRPBHjsw=="
+                }
+            }
+        ],
+        "retrieved_contexts": "The big Transformer model achieved 41.0 BLEU."
+    },
+    {
+        "user_input": "Why do recurrent models limit parallelization?",
+        "reference": "Each hidden state depends on the previous one, so computation is inherently sequential within a training example.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *Attention Is All You Need* paper, recurrent models limit parallelization because of their **inherently sequential nature**. \n\nSpecifically:\n* **Step-by-step dependency:** Recurrent models factor computation along the symbol positions of the input and output sequences. They align these positions directly to steps in computation time, generating each hidden state ($h_t$) as a function of the *previous* hidden state ($h_{t-1}$) and the input at the current position ($t$).\n* **No intra-example parallelization:** Because computing the hidden state at step $t$ requires the results from step $t-1$, operations cannot be processed simultaneously (in parallel) across different positions within the same training example. \n\nThis fundamental constraint prevents parallelization during training, a limitation that becomes even more pronounced as sequence lengths grow longer.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3tELzOqAAm+SAvWrdqdEImtWzf5X9tzu04s35Ki2KthJc6xsaySpYoYNYg3X9zljsE0EonZCI8thySw6AxbwzjF9TodFbrGoRmafwDM/y/uaHvfEAsHL/8oFnewAfXJmKunfP1GNEy+3wY4OpOBzXZwFyYseDJkvfa5APEunn2URdo1bT6QOhVxz7WOI+g7xcK1lDqrcEzrk+nh8bs="
+                }
+            }
+        ],
+        "retrieved_contexts": "Each hidden state depends on the previous one, so computation is inherently sequential within a training example."
+    },
+    {
+        "user_input": "What is self-attention?",
+        "reference": "An attention mechanism that relates different positions of a single sequence to compute a representation of that sequence.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the seminal research paper *\"Attention Is All You Need\"* (Vaswani et al., 2017), **self-attention** (sometimes called *intra-attention*) is an attention mechanism that relates different positions of a **single sequence** in order to compute a representation of that sequence.\n\n### Key Aspects of Self-Attention in the Transformer:\n\n1. **Core Definition:** \n   An attention function maps a query and a set of key-value pairs to an output. In self-attention, the queries, keys, and values all come from the same place (the outputs of the previous layer in the sequence). This allows every position in the sequence to attend to all other positions in the same sequence, capturing contextual relationships regardless of their distance.\n\n2. **Scaled Dot-Product Attention:**\n   The specific implementation used in the paper is called *Scaled Dot-Product Attention*, where the output is computed as:\n   $$\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$$\n   * **$Q$ (Queries), $K$ (Keys), and $V$ (Values)** are matrices formed by linear projections of the input representations.\n   * **$\\frac{1}{\\sqrt{d_k}}$** is a scaling factor used to prevent the softmax function from entering regions with extremely small gradients when the dimensionality ($d_k$) is large.\n\n3. **Multi-Head Attention:**\n   Instead of performing a single attention function, the Transformer uses **multi-head attention**. This projects the queries, keys, and values multiple times ($h$ times) in parallel with different, learned linear projections, allowing the model to jointly attend to information from different representation subspaces at different positions.\n\n4. **Advantages over Recurrence and Convolutions:**\n   * **Parallelizability:** Unlike Recurrent Neural Networks (RNNs) that process sequences sequentially (preventing parallel computation across time steps), self-attention computes operations across all positions simultaneously.\n   * **Path Length:** It reduces the path length between long-range dependencies in the network to a constant $O(1)$ operations, making it much easier to learn relationships between distant words in a sequence.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3uGWNZK6iXYaBeZZrgIgKvL3yRKJoYNrcI3GPRz3X/M+JaGeblLP57un/jzLIFxdpx4eaxaH3PnYT9ljzebjYO6fpwkHCFXXT8gCXhsULhnP5JqwUX4jiffiHAWm9zsUbkIdcbPweS1Bn3EEJfHRxcCZlTZjHBSNQZXBKPxkdEDhcbWcv0xOxiCYZoZraILgT+0oSSdUu4FSmRE1to="
+                }
+            }
+        ],
+        "retrieved_contexts": "An attention mechanism that relates different positions of a single sequence to compute a representation of that sequence."
+    },
+    {
+        "user_input": "How many layers are in the encoder and decoder?",
+        "reference": "Both the encoder and the decoder have 6 identical layers.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper:\n\n* **Encoder:** Composed of a stack of $N = 6$ identical layers.\n* **Decoder:** Composed of a stack of $N = 6$ identical layers.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3vVGbHELqXVJQj+nAxwzhENCSC5XGxHQ9hbu1ptaIwwg+soNkTU9u1UVIJPhFFngZ0v2jcis7kk+YmIyIl/LjjahnfOFfC+utsJaGUfkY0+8dvXvg28wNfsVgzIBUofQvjrC6hjoXERqkZ4NGlxH34v/vyC7oR4yH7qg1nIAB63LyBqmG6bC+WqAoaWYqRGb7Doj7et8xkBOkOZbKg="
+                }
+            }
+        ],
+        "retrieved_contexts": "Both the encoder and the decoder have 6 identical layers."
+    },
+    {
+        "user_input": "What are the two sub-layers in each encoder layer?",
+        "reference": "A multi-head self-attention mechanism and a position-wise fully connected feed-forward network.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, each encoder layer contains two sub-layers:\n\n1. **A multi-head self-attention mechanism**\n2. **A simple, position-wise fully connected feed-forward network**",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3tRCzbmQR+jXNq0lp896T5PI6a3nN6El0fdDT8zHi46kjnO94s+LYsfIuC9N0EIoA1Qhl6iN3FcLlERUyGAcLFLrcafVbhOlhoRi80ZcVSx9/r/lJ492Py5fir+T1TePC8SZ1zVfAXoSQfSB3wyEtjAxArhzCWbOuhJy3MxDqfv9fC/Bcw7U6STpIqq+WkSyYCknd0vbygh5DAoDbI="
+                }
+            }
+        ],
+        "retrieved_contexts": "A multi-head self-attention mechanism and a position-wise fully connected feed-forward network."
+    },
+    {
+        "user_input": "What extra sub-layer does the decoder have compared to the encoder?",
+        "reference": "A multi-head attention sub-layer over the output of the encoder stack.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the decoder has a **third sub-layer** (an **encoder-decoder attention** layer / multi-head attention over the output of the encoder stack) that is not present in the encoder. \n\nWhile each encoder layer contains two sub-layers (a multi-head self-attention mechanism and a position-wise fully connected feed-forward network), each decoder layer inserts this extra sub-layer to perform attention over the output of the encoder stack.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3uMQUSyDl2NVT3JYpOXve4Xwt2xtit283+Et2bsvYugVmjfcckIHlMWCG08tya9S8IPcGoS4A/wmPJfdU00L7RtXRIm5rrh0RTanWnPj17xqwnPzZEl4o0PvLHIzHQMvzZbhRfEfuNwuFTxMIVoTxQx2DPGsqFqJcuzPk7Ap5cW44IROkP0TEG/DMOYJBUoCZjxyvHKf6pC4Tu5kNM="
+                }
+            }
+        ],
+        "retrieved_contexts": "A multi-head attention sub-layer over the output of the encoder stack."
+    },
+    {
+        "user_input": "What is applied around each sub-layer?",
+        "reference": "A residual connection followed by layer normalization.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, a **residual connection** is employed around each of the sub-layers, followed by **layer normalization**. \n\nSpecifically, the operation is defined as:\n$$\\text{LayerNorm}(x + \\text{Sublayer}(x))$$\n\nwhere $\\text{Sublayer}(x)$ is the function implemented by the sub-layer itself.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3u58eac1RfaC/JnegSsPDQhnRpLkYlYMr6Z+ZBGmn3XuojWBcyU9sJvhoxg/WpAf3zGNf5iY7R3bELl4Ss+H8i1L1dAZ0xDJKGnFuOBpmbQLt+i6cq2m6hPOpOq2XRymbpKyKIJsiCt4Gvx88oeRDfp444aXfawm+GBafsJf9+7aZP/wG74GbkjvgHsf9fVapQhqA4Ymfisux9fJOs="
+                }
+            }
+        ],
+        "retrieved_contexts": "A residual connection followed by layer normalization."
+    },
+    {
+        "user_input": "What is the value of d_model?",
+        "reference": "d_model is 512 in the base model.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the dimensionality of the input and output ($d_{model}$) in the Transformer model is **512** (as stated in Section 3.3, Position-wise Feed-Forward Networks). \n\nAdditionally, the paper notes that for their \"big\" model variant (described in Section 6.1), $d_{model}$ is increased to **1024**.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3ufOXFomuGvafxZclL144NzSkaR3GQ4fydwxA/Q3OEngYzGHw5r+mO5adj0t6GqygeD7CF76wzKbIie8Us1zXR47jPyvc+jeEWFvKL/BEkLveKr35BgTmX0pyDONccBnREGnPOefkwshoWFsnQ0ZQapx9Rpw5MxYsPmgATNnoz+bHkEkgP6xkd+jRx9g7ESBmbaAg/NFK3Up7ka+AI="
+                }
+            }
+        ],
+        "retrieved_contexts": "d_model is 512 in the base model."
+    },
+    {
+        "user_input": "Why is masking used in the decoder self-attention?",
+        "reference": "To stop positions from attending to later positions, which preserves the auto-regressive property.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *Attention Is All You Need* paper, masking is used in the decoder's self-attention sub-layer to **prevent positions from attending to subsequent (future) positions**. \n\nSpecifically, masking serves two main purposes:\n1. **Preserving the Auto-regressive Property:** It ensures that predictions at any given position $i$ can only depend on the known outputs at positions less than $i$ (historical context), preventing information from flowing \"leftward\" or forward into the future.\n2. **Training Integrity:** During training, target sequences are fed into the decoder all at once. Masking out illegal connections (by setting values corresponding to subsequent positions to $-\\infty$ before the softmax function) prevents the model from \"cheating\" by looking ahead at the answers it is supposed to predict.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3sWB2ausxvXFUJtopBESADfLjs/1B4JUoT0kWK/SzaKBG4Ej5EE3FA+wPefZQ+l4k9tYVeX5uY5IJ3MixcM/yqfOZl19DGj61/7DFNAj+IuzMAdq5dYgXFNPclVuoe90YsZ3NQOC0AAqlhb73ecoxw+q+Mea8DdGhKRQjyqvUrqXce9wI1GJymppBL+8FvMtQSSglNVpcaOZHidMJY="
+                }
+            }
+        ],
+        "retrieved_contexts": "To stop positions from attending to later positions, which preserves the auto-regressive property."
+    },
+    {
+        "user_input": "How is Scaled Dot-Product Attention computed?",
+        "reference": "Take dot products of the query with all keys, divide by the square root of d_k, apply softmax, and use the weights to sum the values.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *\"Attention Is All You Need\"* paper, **Scaled Dot-Product Attention** is computed as follows:\n\n### 1. The Formula\nGiven a set of queries ($Q$), keys ($K$), and values ($V$) packed together into matrices, the attention output is computed as:\n\n$$\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$$\n\n---\n\n### 2. Step-by-Step Breakdown\n\n1. **Dot Product of Queries and Keys:** \n   For each query, we compute its dot product with all keys ($QK^T$). This measures the compatibility/similarity between each query and key.\n\n2. **Scaling ($1 / \\sqrt{d_k}$):** \n   The resulting dot products are divided by the square root of the key dimension ($\\sqrt{d_k}$). \n   * *Why?* For large values of $d_k$, dot products grow large in magnitude, which pushes the softmax function into regions with extremely small gradients. Scaling counteracts this effect to maintain stable gradients.\n\n3. **Softmax Activation:** \n   A softmax function is applied to the scaled scores to obtain the normalized weight distribution (weights summing to 1) over the values.\n\n4. **Weighted Sum of Values:** \n   Finally, the weights are multiplied by the value matrix ($V$) to produce the final output, representing a weighted sum where higher weights are assigned to relevant values.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3scA8VW5usmOSWp/91BuGBh/zAWzylIE6GqFoFpqNvPxf/zbnCnd7dbdzchSMa3Q7MEUaKjypPXXdZ5uTyma+1Unx6oQ6b+4ihgvtWYab/qMEcWAMvU5HQsc0sn6vWrMG7wBUW6Ol57pHQgBc1vCM68GjnA6dz72pFTXEIzw27O2uwm1+KWuv4Wdmpg0IF3sbtICXYQs7b6au9+l0M="
+                }
+            }
+        ],
+        "retrieved_contexts": "Take dot products of the query with all keys, divide by the square root of d_k, apply softmax, and use the weights to sum the values."
+    },
+    {
+        "user_input": "Why are the dot products scaled by the square root of d_k?",
+        "reference": "For large d_k the dot products grow large and push the softmax into regions with very small gradients.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the dot products are scaled by the square root of $d_k$ ($\\frac{1}{\\sqrt{d_k}}$) for the following reasons:\n\n1. **Preventing Extremely Small Gradients:** For large values of $d_k$ (the dimension of the keys and queries), the dot products grow large in magnitude. When these large values are passed into the softmax function, it pushes the function into regions where it has extremely small gradients (vanishing gradients), making learning very slow or difficult.\n2. **Mathematical Justification:** As explained in footnote 4 of the paper, if the components of a query $q$ and key $k$ are independent random variables with a mean of $0$ and a variance of $1$, their dot product ($q \\cdot k = \\sum_{i=1}^{d_k} q_i k_i$) will have a mean of $0$ and a **variance of $d_k$**. Dividing by $\\sqrt{d_k}$ scales the variance back down to $1$, counteracting this growth and stabilizing the gradients.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3t9BNdRSHTlgYMZv3GOua4yivAnySMq9fFKQbruwIBic/XydI2G8O47cu/DnvP4omgjLyRkpGm/QeWpP5XIuxeajUUjPhMYY8/0OeNGiCOisYYGt5CDI3BD4ChalZaaCkl98WikNfpLOLgrrV+oHjBdlHygfsXf243SvYQNIxJvFInnsSl0ZDhWUOZIf8XRoaZW2U5yv/fhR7WkyXA="
+                }
+            }
+        ],
+        "retrieved_contexts": "For large d_k the dot products grow large and push the softmax into regions with very small gradients."
+    },
+    {
+        "user_input": "Why is dot-product attention preferred over additive attention?",
+        "reference": "It is much faster and more space-efficient because it uses optimized matrix multiplication.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, dot-product attention is preferred over additive attention for two main reasons:\n\n1. **Efficiency and Speed:** While both attention mechanisms have similar theoretical complexity, dot-product attention is **much faster and more space-efficient** in practice. This is because it can be implemented using highly optimized matrix multiplication code (unlike additive attention, which computes the compatibility function using a feed-forward network with a single hidden layer).\n\n2. **Scaling with Large Dimensions:** While additive attention can sometimes outperform unscaled dot-product attention for larger key dimensions ($d_k$), scaling the dot-product attention by $\\frac{1}{\\sqrt{d_k}}$ resolves this issue. Without scaling, large key dimensions cause dot products to grow large in magnitude, pushing the softmax function into regions with extremely small gradients.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3t8Yf/N262PKUi6W93Ev9rMSwr4B3LJcfDkRP0sGUkuEg1y55B9zLw22O82m9GeLys10h9tEZ/XzUhAUUEtIUcU1T1up4PoFcoSQcgmcdNic4O6qRekp5saFh8FL1pgw37sNL5zQLdHM+cBJcJL9E4iJ6BtjSOkpEH7hJZ4w4vybqA1yc66nTWW+lluhoIKypGQQ3HyvLHy8QlURvs="
+                }
+            }
+        ],
+        "retrieved_contexts": "It is much faster and more space-efficient because it uses optimized matrix multiplication."
+    },
+    {
+        "user_input": "How many attention heads are used and what is the size of each?",
+        "reference": "8 heads, with d_k = d_v = 64 each.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper:\n\n* **Number of attention heads ($h$):** **8** parallel attention layers (or heads) are employed in the Transformer model.\n* **Size/Dimension of each head ($d_k, d_v$):** Each head uses dimensions $d_k = d_v = d_{model} / h = \\mathbf{64}$ (where the base model dimension $d_{model} = 512$).",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3sjT/qPE5aY16/6DBbYhMhAbkxBXCWjevG45uJTWEqU2vmkxs4PAn6OxVCl/fHP6CJIAnuVz0OjDMLL6D/9jQ1A4CRZqFu1479vQ1T1w/xnnWpM9CTkKHFCXRnN1Cl2u5I6G5N+ml2qiwwa0f40p4FQsziQQFPnXxAt/kWuNjQXhU+2iLSHHNCkpcbO5Lt7UvP8MC7Q+lBcm5+1ok4="
+                }
+            }
+        ],
+        "retrieved_contexts": "8 heads, with d_k = d_v = 64 each."
+    },
+    {
+        "user_input": "What is the benefit of multi-head attention?",
+        "reference": "It lets the model attend to information from different representation subspaces at different positions.",
+        "response": [
+            {
+                "type": "text",
+                "text": "Based on the \"Attention Is All You Need\" paper, the primary benefits of **multi-head attention** are:\n\n1. **Attending to Different Subspaces:** It allows the model to jointly attend to information from different representation subspaces at different positions simultaneously. As the paper notes, *“with a single attention head, averaging inhibits this.”*\n2. **Counteracting Reduced Resolution:** While reducing the sequence of operations to a constant number in the Transformer speeds up training and makes it easier to learn distant dependencies, it can result in a loss of effective resolution due to averaging attention-weighted positions. Multi-head attention counteracts this drawback.\n3. **Similar Computational Cost:** Because the dimensionality of each head is reduced (e.g., splitting a model dimension of 512 across 8 heads gives $d_k = d_v = 64$), the total computational cost remains comparable to single-head attention with full dimensionality.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3unaI5a8nt9EGIYIAp5uceq4ezOE+Shqg+dqxnA56Qkw5HgbnM94SSGsKwDSfdFSzRLGqHD0IEC1s6kfIZJFeV22rXSOnKb+/hL44tBrTky1RrqACdrVSpaVH6J2d8K/vEEQ1s79vkLNN96mnUaGXhZyVEql97Z+RlSiwWWSgr8H3Ae/UXYJJ8s9I00A+S5jwTW2WsxvvMdLg7dIw=="
+                }
+            }
+        ],
+        "retrieved_contexts": "It lets the model attend to information from different representation subspaces at different positions."
+    },
+    {
+        "user_input": "In encoder-decoder attention, where do the queries, keys and values come from?",
+        "reference": "Queries come from the previous decoder layer. Keys and values come from the encoder output.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper (Section 3.2.3, *Applications of Attention in our Model*), in **encoder-decoder attention** layers:\n\n* **Queries ($Q$):** Come from the **previous decoder layer**.\n* **Keys ($K$) and Values ($V$):** Come from the **output of the encoder** (often referred to as the memory). \n\nThis setup allows every position in the decoder to attend over all positions in the input sequence.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3sOR8Ggx+ocsKNHvefHIgUw2amfeAdBHi5tODAZNZzHreF0AFxruvcQihxcPoCD6lnaYqaIz0ivyfM9ATJrpdVGlAIYv1D7n0SToKkD3LmVMLQAq8CL+XziZvpcMAkUfsTWUu1vhxMamyGupexLYL+yYVQiiSYlcK4t1+BHrST7asOfwSJ+Zsy5fKqRilx+OFaGYYjk7+Wt9OyOqbI="
+                }
+            }
+        ],
+        "retrieved_contexts": "Queries come from the previous decoder layer. Keys and values come from the encoder output."
+    },
+    {
+        "user_input": "What is the structure of the position-wise feed-forward network?",
+        "reference": "Two linear transformations with a ReLU activation in between.",
+        "response": [
+            {
+                "type": "text",
+                "text": "Based on the \"Attention Is All You Need\" paper, the position-wise feed-forward network (FFN) found in each of the encoder and decoder layers has the following structure:\n\n1. **Components:** It consists of **two linear transformations** with a **ReLU activation function** in between.\n2. **Mathematical Formula:** \n   $$\\text{FFN}(x) = \\max(0, xW_1 + b_1)W_2 + b_2$$\n   Alternatively, it can be viewed as two convolutions with a kernel size of 1.\n3. **Application:** The network is applied to each position **separately and identically**. While the linear transformations are the same across different positions, they use different parameters from layer to layer.\n4. **Dimensions:** \n   - The input and output dimensionality is $d_{\\text{model}} = 512$.\n   - The inner (hidden) layer has a dimensionality of $d_{ff} = 2048$.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3s6OuwAq3W6IZIG5wjS4OqKiHKtfryPtHxMhYGXVDPjXNcjX3ey11Il2fqdAXpahvJIMJ9kkMEKTVNclcRq+KNI5tMddXt4au0e6KZa8HMVVQq6v+6FuvrHfxDcHP3Yrto6Qu45VGi1QvHV0B4OT4gpAdm7n35jEyBpcpxhTyD0XZiTWmM1Xaa7CWxsU0Lu9D/8BYeJ/MqAWwT3rJY="
+                }
+            }
+        ],
+        "retrieved_contexts": "Two linear transformations with a ReLU activation in between."
+    },
+    {
+        "user_input": "What is the inner-layer dimension of the feed-forward network?",
+        "reference": "The inner layer dimension is 2048.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper (Section 3.3, Position-wise Feed-Forward Networks), the inner-layer dimension of the feed-forward network is **$d_{ff} = 2048$** (while the input and output dimensionality is $d_{model} = 512$).",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3vlYFD4vQoZZwFAJAxr6ztp/6sqj6LXO1SNq1W8+muq1zkvSwi3eSGPZHrE2D1/Ue285vd3NXTS4Czc5qSr/kySTdxlwM9VZatuJ7iiVVvedB4hcPHwYcBLVpkCr7mwfiBcqXt36c02gWzIOcwzo/k/ABjjkZqjmcap6qSyJGRjs6gYR29QPrHjSVZACEkwnhNr9PTV9+xuyHytbQ0="
+                }
+            }
+        ],
+        "retrieved_contexts": "The inner layer dimension is 2048."
+    },
+    {
+        "user_input": "Why does the Transformer need positional encoding?",
+        "reference": "It has no recurrence or convolution, so position information must be added for it to use the order of the sequence.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the research paper *\"Attention Is All You Need\"* (Vaswani et al., 2017), the Transformer needs positional encoding because **its architecture contains no recurrence and no convolutions**. \n\nIn traditional sequence models like Recurrent Neural Networks (RNNs) or Convolutional Neural Networks (CNNs), the model processes tokens sequentially or through local receptive fields, which inherently preserves or encodes the order of words. \n\nHowever, the Transformer relies entirely on self-attention mechanisms to process all tokens in a sequence simultaneously in parallel. Because self-attention evaluates relationships between all positions at once, **it is permutation-invariant**—meaning it treats the input as an unordered set (a \"bag of words\") rather than an ordered sequence. \n\nTo allow the model to understand word order and make use of the relative or absolute positions of tokens in the sequence, positional encodings are added to the input embeddings at the bottoms of the encoder and decoder stacks.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3u/D21ZTOKYPDfy5tXodHdgoe0lhzFvuBLscVqPGMY0R16utYSzEq2GZ/aES7HS1i6v/QW4njPA/Oy9QujPBi1gu6vlIECfqarOtpDsFS53Y0cDCBXv+ruIPZ3oaLK7JNPE5mN3feLdVl6iDoX1UILXBBDde5y8DvYk1RbUtpn/q6TVds4kdq49LILa5NJcsXA+5pl7ISTaomS5Uw=="
+                }
+            }
+        ],
+        "retrieved_contexts": "It has no recurrence or convolution, so position information must be added for it to use the order of the sequence."
+    },
+    {
+        "user_input": "Which functions are used for positional encoding?",
+        "reference": "Sine and cosine functions of different frequencies.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the positional encoding uses **sine and cosine functions of different frequencies**. \n\nSpecifically, the functions used are:\n* For even dimensions ($2i$): \n  $$PE_{(pos, 2i)} = \\sin\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)$$\n\n* For odd dimensions ($2i+1$): \n  $$PE_{(pos, 2i+1)} = \\cos\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)$$\n\nWhere:\n* $pos$ is the position of the token in the sequence.\n* $i$ is the dimension index.\n* $d_{model}$ is the representation dimension. \n\nThe paper also notes that they experimented with **learned positional embeddings** as an alternative, but found that both versions produced nearly identical results.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3tUHc/Q6JPtYiMT9nwruo4VflcYY+NDNjhsaFZ/7R1/Xk0jw7zqWBmL1FLwVIIUAVccX19MwWYfxxp8xuY+b6yldwygTEj0Dbix6IGX15uzzisJyUIWAvdY8Y5KFe2VCyfgb88GR5kQRyb6bZ98Zb6Tga+VbodFu+LrFECcTOZmW73G3pP3Caos9oiV4MO0CixQDKkGD9CPBS/MsA=="
+                }
+            }
+        ],
+        "retrieved_contexts": "Sine and cosine functions of different frequencies."
+    },
+    {
+        "user_input": "How did learned positional embeddings compare with sinusoidal encoding?",
+        "reference": "They produced nearly identical results.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, learned positional embeddings produced **nearly identical results** compared to the sinusoidal positional encoding. \n\nHowever, the authors chose to use the sinusoidal version because it has an advantage: it may allow the model to **extrapolate to sequence lengths longer than those encountered during training**.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3tw4XKNkN0ULY3Ud/hzJd4t671CkzinDpyvYdkc4zPi0DiiJT+Co31RM8TctoLiS7pfLHHg9mvUTy7KGkJCyC23wQJN2kPIYo2PvuIKiMXuybonon/cBC4q+OojiHf9gm3eqhcLBCeo8FXM523PB+zzgm8T7IvvBuEuz3G3czos7Xa/9SL0i1RxxqxkjIlF6Qa52qRYxX2yP7qMaQA="
+                }
+            }
+        ],
+        "retrieved_contexts": "They produced nearly identical results."
+    },
+    {
+        "user_input": "What is the complexity per layer of self-attention compared with a recurrent layer?",
+        "reference": "Self-attention is O(n^2 * d) and a recurrent layer is O(n * d^2).",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to **Table 1** in the *\"Attention Is All You Need\"* paper, the complexity per layer for self-attention compared with a recurrent layer is as follows:\n\n* **Self-Attention:** $O(n^2 \\cdot d)$\n* **Rec"
+            },
+            {
+                "type": "text",
+                "text": "urrent Layer:** $O(n \\cdot d^2)$\n\n*(Where $n$ is the sequence length and $d$ is the representation dimension).* \n\nAdditionally, regarding other layer characteristics from the paper:\n* **Sequential Operations:** Self-attention requires $O(1)$ operations (highly parallelizable), whereas a recurrent layer requires $O(n)$ sequential operations.\n* **Maximum Path Length:** Self-attention connects all positions in $O(1)$ operations, while a recurrent layer requires $O(n)$ operations. \n\nSelf-attention layers are faster than recurrent layers when the sequence length $n$ is smaller than the representation dimensionality $d$ (which is typically true for sentence representations in modern models used across most tasks).",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3vVINHJBvM8+Tpq/zPzv4G+X26mg5d3fZW/0IsUmP3ugwqAd/+bEr7LdO5DbLW5D3rD1hbP5e5+hGBHL9CymFeFzdIV5LqJ7ljT5HouEFkD1j8y/7NJ1315OjeP2urFkHiRWHLfUz8ZuW1jAylpo+IpcK0txees44Clixb30C5xTSFe3XFc2zb+rkyPOTVaZlaYA26dobBg0u//AA=="
+                }
+            }
+        ],
+        "retrieved_contexts": "Self-attention is O(n^2 * d) and a recurrent layer is O(n * d^2)."
+    },
+    {
+        "user_input": "What datasets were used for training?",
+        "reference": "WMT 2014 English-German with about 4.5 million sentence pairs and WMT 2014 English-French with 36 million sentences.",
+        "response": [
+            {
+                "type": "text",
+                "text": "Based on the *“Attention Is All You Need”* paper, the models were trained on two standard machine translation datasets:\n\n1. **WMT 2014 English-German dataset:**\n   - Consists of approximately **4.5 million sentence pairs**.\n   - Encoded using byte-pair encoding (BPE) with a shared source-target vocabulary of about **37,000 tokens**.\n\n2. **WMT 2014 English-French dataset:**\n   - Consists of significantly more data, totaling **36 million sentences**.\n   - Split tokens into a **32,000 word-piece vocabulary**.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3vFO8LcuXprUwPQBd0mz2c60plBFf7AUpAEvNVHv5XUbuIf3fZKuGUDNVYs0bA7CUdHJfIQvZobKMcX0L47tNWIY8jJWmnreT4qrKCnrEN/C4nIiYecmN4DQ8+3XiBVFGYJodvat7KKmYHhHodlE2/SZn/BK84uNtDETd0sreoxv0+05AbUiIJeUJBFe6vwiskC58crcYvyZvNAfQ=="
+                }
+            }
+        ],
+        "retrieved_contexts": "WMT 2014 English-German with about 4.5 million sentence pairs and WMT 2014 English-French with 36 million sentences."
+    },
+    {
+        "user_input": "What hardware was used to train the models?",
+        "reference": "One machine with 8 NVIDIA P100 GPUs.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the models were trained on a single machine with **8 NVIDIA P100 GPUs**.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3uKzdJdle9XpiFSSDyMRt8jyy94O6OQd1o84pgjKN0u93WH07MP4BKE6d2us+X1B4nQI+rUhU1iZluje0oVwvaEt1//a8Xv0HisYNCO+WPDmRlnYUj26dOPYls3YMXAxubB653fpFk41IBgcTMUm5gMfEzPQ1E5EMXoQNSThNXxgT/0OGeOyMK8ezKAmlVE+l3WVjkLfTumu5c1Xg=="
+                }
+            }
+        ],
+        "retrieved_contexts": "One machine with 8 NVIDIA P100 GPUs."
+    },
+    {
+        "user_input": "How long did the base and big models take to train?",
+        "reference": "The base model took 100,000 steps or 12 hours. The big model took 300,000 steps or 3.5 days.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the models were trained on a single machine with 8 NVIDIA P100 GPUs:\n\n* **Base models:** Trained for a total of **100,000 steps**, which took about **12 hours** (with each training step taking approximately 0.4 seconds).\n* **Big models:** Trained for **300,000 steps**, which took about **3.5 days** (with each training step taking 1.0 second).",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3u9ONyTdXfxQpYcwRF8IYeuzvbxrYvWaUfms1ADnnkmAEGdpGOejsNUACDJC9VdxUXbJusUMlTBso/0nYDZ2vQvlNagEGr4ZjRXDsXCAfU8pUNB4z3hwT9A3nR+AUdkwEWJdyRw+OQzJ2yHv890z5MBxv0HxedWBq0rgUwDfS4oc/Qxbp1thAIbq0+12/vffnahLuwrBOV4CA2qyw=="
+                }
+            }
+        ],
+        "retrieved_contexts": "The base model took 100,000 steps or 12 hours. The big model took 300,000 steps or 3.5 days."
+    },
+    {
+        "user_input": "Which optimizer was used and with what settings?",
+        "reference": "Adam with beta1 = 0.9, beta2 = 0.98 and epsilon = 10^-9.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper (Section *5.3 Optimizer*), the model used the **Adam optimizer** with the following"
+            },
+            {
+                "type": "text",
+                "text": " settings:\n\n* **Hyperparameters:** \n  * $\\beta_1 = 0.9$\n  * $\\beta_2 = 0.98$\n  * $\\epsilon = 10^{-9}$\n\n* **Learning Rate Schedule:** \n  The learning rate was varied over the course of training according to the formula:\n  $$\\text{lrate} = d_{\\text{model}}^{-0.5} \\cdot \\min\\left(\\text{step\\_num}^{-0.5}, \\, \\text{step\\_num} \\cdot \\text{warmup\\_steps}^{-1.5}\\right)$$\n  \n  This corresponds to:\n  * Increasing the learning rate linearly for the first $\\text{warmup\\_steps}$ training steps.\n  * Decreasing it thereafter proportionally to the inverse square root of the step number.\n  * **Warmup Steps:** $\\text{warmup\\_steps} = 4000$",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3tk8mCwiLCYAXJnu5Afm4gUUJRHUIF4OKoj6+0wZoQ1fck+9ANTrdhhT26HBO9fcVfmM2wsp6rYu0gGOEjT9BtXT0paZtg2jxNlY89VABvMtb79YgU006TvfL/oMbx6vfqqzs60U0c33nksqyl4uIKhRgpc+CFNbnPcRejq7VR1PuJD02MQWtvDvIoJ5hfFPOSOzOqE2bheeU3xRbs="
+                }
+            }
+        ],
+        "retrieved_contexts": "Adam with beta1 = 0.9, beta2 = 0.98 and epsilon = 10^-9."
+    },
+    {
+        "user_input": "How did the learning rate change during training?",
+        "reference": "It increased linearly for 4000 warmup steps, then decreased in proportion to the inverse square root of the step number.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *\"Attention Is All You Need\"* paper, the learning rate was varied over the course of training using the Adam optimizer according to the following formula:\n\n$$\\text{lrate} = d_{\\text{model}}^{-0.5} \\cdot \\min \\left(\\text{step\\_num}^{-0.5}, \\, \\text{step\\_num} \\cdot \\text{warmup\\_steps}^{-1.5}\\right)$$\n\nIn practice, this schedule"
+            },
+            {
+                "type": "text",
+                "text": " corresponded to:\n1. **Increasing linearly** for the first $\\text{warmup\\_steps}$ (set to $\\text{warmup\\_steps} = 4000$).\n2. **Decreasing proportionally** to the inverse square root of the step number thereafter.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3vI6EqpEp7VQbN7cRRrqyFJs42qbD/iPMsHCi/cg30EZiThGLhSUlFoEIb0E6Tv6z4+fjupZmLxZkyGwgnvep8PaCKTjQcsgYWaIhLEkH5RHQZ8gDFLhJPA0HVDxGNfyA6CdnxZ3h/XDugpkI1ybzUess4GPMF62qtMe0seQl+w6rI2+fA/bIPXB/tFX3u265Js3U+cKqFt9sZtDA=="
+                }
+            }
+        ],
+        "retrieved_contexts": "It increased linearly for 4000 warmup steps, then decreased in proportion to the inverse square root of the step number."
+    },
+    {
+        "user_input": "What dropout rate was used for the base model?",
+        "reference": "0.1.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, a residual dropout rate of **$P_{drop} = 0.1$** was used for the base model.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3u2qM4ZDvbxY5MyqfETbOoYuOAiaPYEGjmrylPwKTKqOusjlBFF4ZWnMXy5DCSXnoxuL1wsfESW8CBGbZvtW+TW+KUI1+tINDNsUgT36tqDPIPMs6FDUpJ7zB4UFscdRUluzotXJ99dcwM25NYWt8F5c12HcCo8Iw/fmDk27q/tW0iLxO8quLCsNoes7fkqlt4PAYYmdjSiRivjui8="
+                }
+            }
+        ],
+        "retrieved_contexts": "0.1."
+    },
+    {
+        "user_input": "What is the effect of label smoothing?",
+        "reference": "With a value of 0.1, it hurts perplexity but improves accuracy and BLEU score.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the *\"Attention Is All You Need\"* paper, during training, label smoothing (with a value of $\\epsilon_{ls} = 0.1$) has the following effects:\n\n* **Hurts perplexity:** It causes perplexity to increase because the model learns to be more unsure.\n* **Improves accuracy and BLEU score:** Despite the higher perplexity, it ultimately improves the model's overall accuracy and translation quality (BLEU score).",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3t8LCqS06Hw1V57cDnBiKJaHPSZr9JhchI4JNSK8xGDCsZQuf1/6oFVu+UfvZe+pEAbqGvGei1eg0Yer9AdrV1JAzwKS738X+LO+VmULNOXc9IzpyiDeiwq/+91K+dvlQp+HTXlic5q+nS5scRpmj9ic4Xmfr2Y0LBW+IxEwexcjnA9rnZb/XN4IE+qP7OJE9EBMC4q+umkg5px0g=="
+                }
+            }
+        ],
+        "retrieved_contexts": "With a value of 0.1, it hurts perplexity but improves accuracy and BLEU score."
+    },
+    {
+        "user_input": "What beam size and length penalty were used?",
+        "reference": "A beam size of 4 and a length penalty of 0.6.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the \"Attention Is All You Need\" paper, the authors used:\n\n* **Beam size:** `4`\n* **Length penalty ($\\alpha$):** `0.6`",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3swjIYaYe+6CHPf5hgrjFtQwflrfr8hFGyaCZDzVMJbtZmWf/z1VajAjwd/zd51avcxgJ599VrmA4BrRSuQg3X9espidqox4E1szAJO3y+ScJE5u9is4sDJCRv3i1kcTXVImW+3S+Yjbww0m4oY02zouq8y1cX87eAuOJSt3lL/mh9MScdG3dDZSGV8w4VHf2HEHcUElqfT7aw1Yg=="
+                }
+            }
+        ],
+        "retrieved_contexts": "A beam size of 4 and a length penalty of 0.6."
+    },
+    {
+        "user_input": "What happened with single-head attention in the experiments?",
+        "reference": "It was 0.9 BLEU worse than the best setting.",
+        "response": [
+            {
+                "type": "text",
+                "text": "According to the experiments in the \"Attention Is All You Need\" paper (specifically in the model variations ablation study shown in Table 3), **single-head attention performed noticeably worse than multi-head attention**. \n\nWhen the authors varied the number of attention heads ($h$) while keeping the total amount of computation constant:\n* **Single-head attention ($h = 1$) achieved a BLEU score of 24.9**, which was **0.9 BLEU worse** than the base model's multi-head setup ($h = 8$, which scored 25.8). \n* The experiments also showed that while single-head attention underperformed, quality dropped off if *too many* heads were used as well (e.g., $h = 32$ scored 25.4).",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3trIQJ3dtctmSciqxYqDAPzfjyLf762kqEFnz6qrGvTrFmqTktzw9DQgQrNUVkANpyTmfxWVo0W0Nv1JEkHA2w6maqEpnU5PqA/I+pdvjyh/2oEipQok9YOfzN7YjC+TNmZCc1bcfsm7W6/xNWYB5bLhsr0WK7wj6IiaEyfC6b0YiQeHiA+h5AAC/V43rL+mjirlqdRSKNIFNkSPA=="
+                }
+            }
+        ],
+        "retrieved_contexts": "It was 0.9 BLEU worse than the best setting."
+    },
+    {
+        "user_input": "What effect did reducing the attention key size d_k have?",
+        "reference": "It hurt model quality.",
+        "response": [
+            {
+                "type": "text",
+                "text": "Based on the \"Attention Is All You Need\" paper, the relationship and effects involving the key dimension $d_k$ are as follows:\n\n1. **Performance for Small vs. Large $d_k$:** \n   For **small values of $d_k$**, dot-product attention and additive attention perform similarly. However, for **larger values of $d_k$**, unscaled dot-product attention performs worse than additive attention. \n\n2. **Why Large $d_k$ Causes Issues:** \n   Assuming that the components of queries ($q$) and keys ($k$) are independent random variables with mean 0 and variance 1, their dot product ($q \\cdot k = \\sum_{i=1}^{d_k} q_i k_i$) has a mean of 0 and a **variance of $d_k$**. As $d_k$ gets larger, the dot products grow correspondingly large in magnitude. This pushes the softmax function into regions where it has **extremely small gradients**, which hinders effective training and learning.\n\n3. **The Solution (Scaling):** \n   To counteract this effect when $d_k$ is large, the paper introduces a scaling factor by dividing the dot products by $\\frac{1}{\\sqrt{d_k}}$ (or scaling by $\\frac{Q K^T}{\\sqrt{d_k}}$) in the scaled dot-product attention mechanism.",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3v1C1sXDJNADbq3mijTUwo2bYYtoPJCY3oY3zftKVZPBexg02xzKs+vLqgqiYk8p6X+y9cQj6hSpsFjuy0J5yoo7fFS228dnPxLb3+wg3m2D8K9esAYP51BfLJEul1914vzm4+lZSlwaZ/rCjxUnf0MB/nt14MFw0p++Avux+WVzCxp73eVjW350OqHrjRKj85Iq2llk3oARi5bzQ4="
+                }
+            }
+        ],
+        "retrieved_contexts": "It hurt model quality."
+    },
+    {
+        "user_input": "How does the big model differ from the base model in configuration?",
+        "reference": "The big model uses d_model 1024, d_ff 4096, 16 heads and 300K training steps. The base uses 512, 2048, 8 heads and 100K steps.",
+        "response": [
+            {
+                "type": "text",
+                "text": "Based on **Table 3** in the *\"Attention Is All You Need\"* paper, the configuration differences between the **base** model and the **big** model are as follows:\n\n| Hyperparameter / Metric | Base Model | Big Model | Description / Notes |\n| :--- | :---: | :---: | :--- |\n| **Layers ($N$)** | 6 | 6 | Number of encoder and decoder layers (same) |\n| **Hidden Size ($d_{\\text{model}}$)** | 512 | 1024 | Dimensionality of the input/output representations and embeddings |\n| **Feed-Forward Inner-Layer ($d_{ff}$)** | 2048 | 4096 | Dimensionality of the inner-layer in the position-wise feed-forward networks |\n| **Attention Heads ($h$)** | 8 | 16 | Number of attention heads in multi-head attention |\n| **Dropout ($P_{\\text{drop}}$)** | 0.1 | 0.3 | Dropout rate applied before layer normalization / residual connections |\n| **Training Steps** | 100K | 300K | Total number of training steps |\n| **Parameters** | ~65 million | ~213 million | Total number of trainable parameters |\n| **BLEU Score (dev)** | 25.8 | 26.4 | Performance on English-to-German translation (newstest2013) |\n\n*(Note: Unlisted configuration values, such as key/value dimensions $d_k, d_v$, remain identical to the base model unless modified implicitly by the change in $d_{\\text{model}}$ and $h$).*",
+                "extras": {
+                    "signature": "EqQBCqEBAVjVB3skyaVnEquPLlh95wBUyDSceQmtXBk+cC0VBOPHetJg18FcouDfKRJFvSGoO7wF+TZKLXFRkLeWfl5DBqPd/BW8da+EM2WeEbpAV8LF8N81FEepykN497pyJm75xp2UxiGlH8VTURoECqmJ5lucEqPNk0XkQOrq5oLZ7u0aNNJyA7YAT+ez0wTJDLGC0zzKi0Ftvp+UaR4/+uMTMgI="
+                }
+            }
+        ],
+        "retrieved_contexts": "The big model uses d_model 1024, d_ff 4096, 16 heads and 300K training steps. The base uses 512, 2048, 8 heads and 100K steps."
+    },
+    {
+        "user_input": "What future work do the authors mention?",
+        "reference": "Applying attention models to other tasks and modalities such as images, audio and video, using restricted attention, and making generation less sequential.",
+        "response": [
+            {
+                "type": "text",
+                "text": "In the \"Conclusion\" section of the \"Attention Is All You Need\" paper, the authors outline several directions for future work:\n\n1. **Expanding Modalities:** They plan to extend the Transformer model to problems involving input and output modalities other than just text (such as images, audio, and video).\n2. **Local, Restricted Attention:** They aim to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs (like images, audio, and video).\n3. **Reducing Sequential Generation:** They aim to make generation less sequential.",
+                "extras": {
+                    "signature": "EqMBCqABAVjVB3v6bcDVEGWZyhklGXF9O3Q3KujYjBuLYavQUbNbuWHVbDxAzA+R921hEoJ0xgaELo+9kpEjd3N9p6GvNJV9T+awg5QMPKxtsuLGz7ExClLhffSIZZcOXWCQN+9bMY1/xa17/4vqOnySxXE7bddgQ/ukbbh56n3ud1C7LAb2QRTD1IgSeeJdQePM/FBMPhXkREmO2unMrC9J01xCtQ=="
+                }
+            }
+        ],
+        "retrieved_contexts": "Applying attention models to other tasks and modalities such as images, audio and video, using restricted attention, and making generation less sequential."
+    }
+]

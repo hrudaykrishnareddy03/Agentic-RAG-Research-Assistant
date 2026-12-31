@@ -1,5 +1,6 @@
+
 .env
+venv/
 .venv/
 __pycache__/
-.gradio/
-chroma_store/
+.deepeval/
