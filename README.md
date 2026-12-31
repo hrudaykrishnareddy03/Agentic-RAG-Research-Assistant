@@ -37,7 +37,7 @@ If you have added no sources, the agent goes to the web. If web search is off, i
 
 35 questions on the paper *Attention Is All You Need*, scored with Ragas using a local Ollama judge (`qwen-eval`).
 
-| Metric | After |
+| Metric | Score |
 |---|---|
 | Faithfulness | **0.93** |
 | Context precision | **0.95** |
