@@ -1,3 +1,9 @@
+---
+title: ResearchPilot
+sdk: gradio
+app_file: app.py
+---
+
 # ResearchPilot – Agentic RAG Research Assistant
 
 ResearchPilot is an AI-powered research assistant that helps users find answers from uploaded PDF documents or external web sources.
