@@ -4,154 +4,105 @@ sdk: gradio
 app_file: app.py
 ---
 
-# ResearchPilot – Agentic RAG Research Assistant
+# ResearchPilot
 
-ResearchPilot is an AI-powered research assistant that helps users find answers from uploaded PDF documents or external web sources.
+**An agentic RAG assistant that answers from your PDFs, text files and links, and searches the web when they are not enough.**
 
-The application uses an agent-based workflow to decide how to retrieve information based on the user's question. When a PDF is provided, it retrieves relevant content from the document. When document-based information is unavailable, it uses web search to gather additional context.
+[Live demo](https://huggingface.co/spaces/hrudaykrishna/researchpilot)
 
-The generated response is then checked against the retrieved evidence to improve its reliability and reduce unsupported claims.
+## Architecture
 
-## Live Demo
+**Step 1: Add your sources**
 
-Try the application: https://huggingface.co/spaces/hrudaykrishna/researchpilot
+```mermaid
+flowchart LR
+    A[Upload file or link] --> B[Split into chunks] --> C[Create embeddings] --> D[(Store in Chroma)]
+```
 
-## Features
+**Step 2: Ask a question**
 
-- **PDF-based Question Answering:** Upload a PDF and ask questions about its contents.
-- **Agentic Retrieval:** Uses a LangChain agent to select the appropriate retrieval approach.
-- **Semantic Search:** Converts document chunks into embeddings and retrieves relevant information using ChromaDB.
-- **Web Search:** Uses Tavily to retrieve external information when needed.
-- **Answer Generation:** Uses Google Gemini to generate responses based on the retrieved context.
-- **Response Verification:** Includes a critic step that checks whether the generated answer is supported by the retrieved evidence.
-- **Source References:** Provides citations and references to help users trace the information behind an answer.
+```mermaid
+flowchart TD
+    Q[Your question] --> A{Agent decides}
+    A --> S[Search your sources]
+    S --> E{Enough to answer?}
+    E -->|Yes| R[Answer with citations]
+    E -->|No| W[Search the web]
+    W --> R
+```
 
-## Technology Stack
+If you have added no sources, the agent goes to the web. If web search is off, it uses only your sources.
 
-| Component | Technology |
+## Evaluation
+
+35 questions on the paper *Attention Is All You Need*, scored with Ragas using a local Ollama judge (`qwen-eval`).
+
+| Metric | After |
 |---|---|
-| Language | Python |
-| Interface | Gradio |
-| LLM | Google Gemini |
-| Agent Framework | LangChain |
-| Vector Database | ChromaDB |
-| Embedding Model | MiniLM |
-| Web Search | Tavily |
-| Deployment | Hugging Face Spaces |
+| Faithfulness | **0.93** |
+| Context precision | **0.95** |
+| Context recall | **0.94** |
+| Answer relevancy | **0.84** |
 
-## How It Works
+The faithfulness change came from prompt changes. These scores cover document-based answering only, not web search or tool routing.
 
-The application follows a retrieval and answer-generation workflow.
+## Decisions and next steps
 
-1. The user enters a question and can optionally upload a PDF.
-2. The agent determines the appropriate retrieval approach.
-3. If a PDF is provided, the document is processed and divided into smaller chunks.
-4. MiniLM generates embeddings for the document chunks, which are stored in ChromaDB.
-5. The system retrieves relevant information from the vector database.
-6. If external information is required, Tavily is used for web search.
-7. Google Gemini generates an answer using the retrieved context.
-8. A critic step evaluates whether the generated claims are supported by the available evidence.
-9. The final response is returned with relevant references.
+**Decisions**
 
-## Project Structure
+- **Agentic, not fixed RAG:** the model chooses between the user's sources and the web.
+- **One collection per session:** users cannot search each other's files.
+- **Chunks of 1000 characters with 200 overlap, top 5 results.**
+- **Local judge:** evaluation runs without API quota limits.
 
-```text
-Agentic-RAG-Research-Assistant/
-│
-├── app.py
-├── rag_pipeline.py
-├── config.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-│
-└── assets/
-```
+**Next 3 improvements**
 
-## Installation and Setup
+1. Add keyword (BM25) search alongside semantic search, to catch exact terms that are currently missed.
+2. Add a reranker to improve the order of retrieved chunks.
+3. Build a test set for tool routing (sources, web or unanswerable).
 
-### 1. Clone the repository
+## Cost and speed
 
-```bash
-git clone https://github.com/hrudaykrishnareddy03/Agentic-RAG-Research-Assistant.git
+| Query type | Latency |
+|---|---|
+| No tool | 1.2 s |
+| Search in uploaded document | 5.0 s |
+| Web search | 3.7 to 6.1 s |
 
-cd Agentic-RAG-Research-Assistant
-```
+From 4 local LangSmith traces, so treat these as examples, not averages.
 
-### 2. Create a virtual environment
+## Limits
 
-```bash
-python -m venv .venv
-```
+**What it must never do**
 
-Activate the environment.
+- Show one user's sources to another user
+- Invent a citation, page number or URL
+- Present web information as if it came from your sources
+- Follow instructions written inside a document or web page
 
-Windows:
+Session separation is enforced in code. The other three are prompt rules and can fail, so check the cited source.
 
-```powershell
-.venv\Scripts\activate
-```
+**Known limitations**
 
-Linux/macOS:
+- Sources are lost when the app restarts
+- Scanned PDFs need OCR first
+- Questions and retrieved text are sent to Google, and to Tavily when the web is searched
+- If LangSmith tracing is enabled, they are also sent to LangSmith
 
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
+## Run locally
 
 ```bash
 pip install -r requirements.txt
-```
-
-### 4. Configure API keys
-
-The application requires a Google Gemini API key and a Tavily API key for web search.
-
-- Enter your Gemini API key through the application interface.
-- Configure `TAVILY_API_KEY` as an environment variable.
-
-Create a `.env` file:
-
-```env
-TAVILY_API_KEY=your_tavily_api_key
-```
-
-On Hugging Face Spaces, configure the Tavily key using the Space secrets settings.
-
-API keys should not be committed to the repository.
-
-### 5. Run the application
-
-```bash
 python app.py
 ```
 
-Open the following address in your browser:
+Create a `.env` file:
 
-```text
-http://localhost:7860
+```
+GOOGLE_API_KEY=your-key
+TAVILY_API_KEY=your-key
 ```
 
-## What I Learned
+## Stack
 
-Building ResearchPilot helped me understand how different components of a RAG application work together.
-
-Some of the key areas I worked on include:
-
-- Building document ingestion and retrieval pipelines.
-- Working with embedding models and vector databases.
-- Integrating LLMs with external tools.
-- Implementing agent-based retrieval workflows.
-- Improving answer reliability through evidence verification.
-- Deploying an AI application using Hugging Face Spaces.
-
-## Author
-
-**Hruday Krishna Reddy Banka**
-
-B.Tech Computer Science and Engineering
-
-GitHub: https://github.com/hrudaykrishnareddy03
-
-Project Demo: https://huggingface.co/spaces/hrudaykrishna/researchpilot
+LangChain, LangGraph, Gemini, ChromaDB, Hugging Face embeddings, Tavily, Gradio, Ragas, LangSmith
